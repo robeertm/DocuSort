@@ -18,6 +18,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from collections.abc import Iterable
+from .i18n import uebersetze_jetzt as _u
 from .kategorien import ist as _kat_ist
 
 
@@ -3193,14 +3194,14 @@ class Database:
         label = (label or "").strip()[:60]
         key = self._category_slug(label)
         if not label or not key:
-            raise ValueError("Bitte einen Namen angeben.")
+            raise ValueError(_u("err.catname_required"))
         if key in TX_CATEGORIES:
-            raise ValueError(f"„{label}“ gibt es schon als eingebaute Kategorie.")
+            raise ValueError(_u("err.catname_builtin", name=label))
         now = datetime.now().isoformat(timespec="seconds")
         with self._lock:
             exists = self._conn.execute("SELECT key FROM custom_categories WHERE key = ?", (key,)).fetchone()
             if exists:
-                raise ValueError(f"„{label}“ gibt es schon.")
+                raise ValueError(_u("err.catname_exists", name=label))
             self._conn.execute(
                 "INSERT INTO custom_categories (key, label, is_fixed, is_saving, created_at) VALUES (?, ?, ?, ?, ?)",
                 (key, label, 1 if is_fixed else 0, 1 if is_saving else 0, now),

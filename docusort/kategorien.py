@@ -35,6 +35,7 @@ import re
 from typing import Any, Iterable
 
 from .aehnlichkeit import gleich as namen_gleich, schlicht as _schlicht, zu_aehnlich
+from .i18n import uebersetze_jetzt as _u
 
 # ── Rollen: was eine Kategorie BEDEUTET, unabhaengig davon, wie sie heisst ──
 #
@@ -164,15 +165,13 @@ def pruefe_namen(name: str, vorhandene: Iterable[str]) -> str:
     """
     sauber = " ".join((name or "").split())
     if not sauber:
-        raise NameFehler("Bitte einen Namen angeben.")
+        raise NameFehler(_u("err.catname_required"))
     if len(sauber) > MAX_NAME:
-        raise NameFehler("Höchstens %d Zeichen — das wird ein Ordnername."
-                         % MAX_NAME)
+        raise NameFehler(_u("err.catname_max_len", max=MAX_NAME))
     if _VERBOTEN.search(sauber):
-        raise NameFehler("Diese Zeichen gehen nicht: / \\ : * ? \" < > | — "
-                         "der Name wird ein Ordner auf der Platte.")
+        raise NameFehler(_u("err.catname_forbidden_chars"))
     if sauber.startswith(".") or sauber in (".", ".."):
-        raise NameFehler("Ein Name darf nicht mit einem Punkt beginnen.")
+        raise NameFehler(_u("err.catname_leading_dot"))
     # 🔴 Windows kennt diese Namen als Geraete, nicht als Ordner. Ein Archiv,
     #    das einmal auf einen Windows-Rechner kopiert wird, waere dort kaputt.
     if sauber.upper().split(".")[0] in {
@@ -180,16 +179,14 @@ def pruefe_namen(name: str, vorhandene: Iterable[str]) -> str:
         *(f"COM{i}" for i in range(1, 10)),
         *(f"LPT{i}" for i in range(1, 10)),
     }:
-        raise NameFehler("„%s“ ist auf Windows ein Gerätename und taugt nicht "
-                         "als Ordner." % sauber)
+        raise NameFehler(_u("err.catname_windows_device", name=sauber))
     liste = list(vorhandene)
     for v in liste:
         if namen_gleich(sauber, v):
-            raise NameFehler("„%s“ gibt es schon." % v)
+            raise NameFehler(_u("err.catname_exists", name=v))
     nah = zu_aehnlich(sauber, liste)
     if nah:
-        raise NameFehler("Das ist kaum zu unterscheiden von „%s“. Nimm die, "
-                         "oder wähle einen deutlicher anderen Namen." % nah)
+        raise NameFehler(_u("err.catname_too_similar", name=nah))
     return sauber
 
 

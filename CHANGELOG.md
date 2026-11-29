@@ -7,6 +7,24 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.7] - 2026-11-29
+
+### Fixed
+- Category and sub-category name checks (too long, forbidden characters,
+  leading dot, Windows device name, duplicate, too similar) and the
+  finance-category checks answered in German only. They now come from
+  translation keys in all five languages.
+- Server errors that were still passed on as plain English text (the
+  container-update hint, bridge test, Telegram chat lookup, one-time password)
+  are now translated sentences; the original reason is kept as a placeholder.
+
+### Added
+- Error responses built from a translation key carry that key as `code` next
+  to `detail`, so a client can recognise an error without comparing sentences.
+- `tests/test_error_keys.py`: every `err.*` key used in the code exists in all
+  languages with matching placeholders, name checks speak the request
+  language, error responses carry `code`.
+
 ## [1.9.6] - 2026-11-27
 
 ### Fixed

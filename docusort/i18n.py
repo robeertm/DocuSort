@@ -99,6 +99,21 @@ def anfrage_sprache() -> str:
         return FALLBACK
 
 
+class _SchluesselText(str):
+    """Ein uebersetzter Satz, der seinen Schluessel als `.code` mitfuehrt.
+
+    Verhaelt sich wie jeder `str`; eine Ausnahme, die ihn als erstes Argument
+    traegt (`ValueError(_u("err.…"))`), kann so ihren Schluessel an die
+    HTTP-Antwort weitergeben."""
+
+    code: str
+
+    def __new__(cls, text: str, code: str):
+        self = super().__new__(cls, text)
+        self.code = code
+        return self
+
+
 def uebersetze_jetzt(schluessel: str, /, **kwargs) -> str:
     """Wie `translate`, aber in der Sprache der laufenden Anfrage.
 
@@ -110,7 +125,7 @@ def uebersetze_jetzt(schluessel: str, /, **kwargs) -> str:
     *got multiple values for argument 'key'*. Mit `/` landet jedes `key=`
     im Platzhalter-Woerterbuch, wo es hingehoert.
     """
-    return translate(schluessel, anfrage_sprache(), **kwargs)
+    return _SchluesselText(translate(schluessel, anfrage_sprache(), **kwargs), schluessel)
 
 
 def category_label(name: str, lang: str = FALLBACK) -> str:

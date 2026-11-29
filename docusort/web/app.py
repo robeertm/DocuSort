@@ -39,7 +39,27 @@ from .. import __version__
 logger = logging.getLogger("docusort.web")
 
 
-def _http_fehler(status: int, schluessel: str, /, **params) -> HTTPException:
+def _http_aus(status: int, exc: BaseException) -> HTTPException:
+    """HTTP-Fehler aus einer Ausnahme, deren Text schon uebersetzt ist
+    (`_u("err.…")`): der Schluessel reist als `code` mit."""
+    text = exc.args[0] if exc.args else ""
+    return _SchluesselFehler(status, str(text) if exc.args else str(exc),
+                             getattr(text, "code", None))
+
+
+class _SchluesselFehler(HTTPException):
+    """`HTTPException`, die ihren Uebersetzungsschluessel mitfuehrt.
+
+    Der Satz in `detail` ist schon in der Sprache der Anfrage. Der Schluessel
+    reist als `code` mit, damit eine Oberflaeche oder ein Skript einen Fehler
+    erkennen kann, ohne einen Satz zu vergleichen."""
+
+    def __init__(self, status: int, detail: str, code: str | None):
+        super().__init__(status, detail)
+        self.code = code
+
+
+def _http_fehler(status: int, schluessel: str, /, **params) -> _SchluesselFehler:
     """Ein Fehler, den der Benutzer in SEINER Sprache liest.
 
     🔴 Hier lag der groesste Einzelbefund des Audits: 172 `HTTPException`
@@ -74,7 +94,7 @@ def _http_fehler(status: int, schluessel: str, /, **params) -> HTTPException:
        Aufruf landet dann im Platzhalter-Woerterbuch, wo es hingehoert, und
        kann nichts mehr verdecken.
     """
-    return HTTPException(status, uebersetze_jetzt(schluessel, **params))
+    return _SchluesselFehler(status, uebersetze_jetzt(schluessel, **params), schluessel)
 ALLOWED_SUFFIXES = {".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp"}
 
 
@@ -460,6 +480,17 @@ def create_app(
     classifier: Classifier | None = None,
 ) -> FastAPI:
     app = FastAPI(title="DocuSort", version=__version__)
+
+    @app.exception_handler(HTTPException)
+    async def _fehler_mit_schluessel(request: Request, exc: HTTPException):
+        # Wie die Standardantwort, plus `code` (der Uebersetzungsschluessel),
+        # wenn der Fehler aus `_http_fehler` stammt.
+        body: dict = {"detail": exc.detail}
+        code = getattr(exc, "code", None)
+        if code:
+            body["code"] = code
+        return JSONResponse(body, status_code=exc.status_code,
+                            headers=getattr(exc, "headers", None))
     # 🔑 Einrichtungs-Zettel ueberleben jetzt einen Neustart — seit die Updates
     #    stuendlich kommen, kann einer mitten in eine laufende Einrichtung
     #    fallen, und ein Modell-Download dauert laenger als jede Pause.
@@ -829,7 +860,7 @@ def create_app(
             erg = notzugang.einmalpasswort_anfordern(db, settings.config_dir)
         except Exception as exc:  # noqa: BLE001
             logger.warning("Einmalpasswort: %s", exc)
-            raise HTTPException(500, str(exc)[:200])
+            raise _http_fehler(500, "err.reset_failed_detail", grund=str(exc)[:200])
         if not erg.get("ok"):
             grund = erg.get("grund")
             if grund == "zu_frueh":
@@ -3416,7 +3447,7 @@ def create_app(
             c = db.finance_category_add(str(payload.get("label") or ""), is_fixed=bool(payload.get("is_fixed")),
                                         is_saving=bool(payload.get("is_saving")))
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
         return {"ok": True, "category": c, "keys": _cat_keys(request), "labels": _cat_labels(_lang(request))}
 
     @app.patch("/api/finance/categories/{key}")
@@ -4251,7 +4282,7 @@ def create_app(
         try:
             name = _kat.pruefe_namen(str(payload.get("name") or ""), gegen)
         except _kat.NameFehler as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
         db.doc_category_add(
             name, parent=parent,
             description=_kat.pruefe_beschreibung(payload.get("description") or ""),
@@ -4601,7 +4632,7 @@ def create_app(
         try:
             return _delete(doc_id, settings, db)
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
 
     @app.post("/api/document/{doc_id}/restore")
     def restore_document(doc_id: int):
@@ -4609,7 +4640,7 @@ def create_app(
         try:
             return _restore(doc_id, settings, db)
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
 
     @app.post("/api/document/{doc_id}/purge")
     def purge_document(doc_id: int):
@@ -4617,7 +4648,7 @@ def create_app(
         try:
             return _purge(doc_id, settings, db)
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
 
     @app.post("/api/trash/empty")
     def empty_trash_route():
@@ -4689,7 +4720,7 @@ def create_app(
             return {"command": rclone_setup.authorize_command(backend),
                     "backend": backend}
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
 
     @app.post("/api/sync/remote/oauth")
     def sync_add_oauth_remote(payload: dict):
@@ -4701,7 +4732,7 @@ def create_app(
                 token_json=payload.get("token", ""),
             )
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
         return {"ok": True, "conf_path": str(path)}
 
     @app.post("/api/sync/remote/s3")
@@ -4717,7 +4748,7 @@ def create_app(
                 provider=payload.get("provider", "Other"),
             )
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
         return {"ok": True, "conf_path": str(path)}
 
     @app.post("/api/sync/remote/webdav")
@@ -4732,7 +4763,7 @@ def create_app(
                 vendor=payload.get("vendor", "other"),
             )
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
         return {"ok": True, "conf_path": str(path)}
 
     @app.post("/api/sync/remote/sftp")
@@ -4748,7 +4779,7 @@ def create_app(
                 key_file=payload.get("key_file", ""),
             )
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
         return {"ok": True, "conf_path": str(path)}
 
     @app.delete("/api/sync/remote/{name}")
@@ -6107,9 +6138,9 @@ def create_app(
                 timeout=60.0,
             )
         except TimeoutError as exc:
-            raise HTTPException(504, str(exc))
+            raise _http_fehler(504, "err.bridge_timeout", grund=exc)
         except RuntimeError as exc:
-            raise HTTPException(502, str(exc))
+            raise _http_fehler(502, "err.bridge_failed", grund=exc)
         return {
             "ok": True,
             "raw_text": data.get("raw_text", ""),
@@ -6335,9 +6366,9 @@ def create_app(
         try:
             return _notifier.telegram_find_chats(token)
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
         except Exception as exc:
-            raise HTTPException(502, str(exc))
+            raise _http_fehler(502, "err.telegram_lookup_failed", grund=exc)
 
     @app.post("/api/notifications/test")
     def api_notifications_test():
@@ -6541,7 +6572,7 @@ def create_app(
         try:
             return retry_document(doc_id, settings, classifier, db)
         except ValueError as exc:
-            raise HTTPException(400, str(exc))
+            raise _http_aus(400, exc)
         except Exception as exc:
             logger.exception("retry failed for %d", doc_id)
             raise _http_fehler(500, "err.retry_failed", grund=exc)
@@ -6773,10 +6804,11 @@ def create_app(
         from .. import updater
         try:
             result = updater.install_latest(tag=tag)
-        except updater.ContainerUpdateError as exc:
+        except updater.ContainerUpdateError:
             # Not a failure — the wrong door. 409 so the interface can show
             # the command that does work here instead of an error.
-            raise HTTPException(409, str(exc)) from None
+            raise _http_fehler(409, "err.update_in_container",
+                               befehl=updater.CONTAINER_UPDATE_COMMAND) from None
         except Exception as exc:
             logger.exception("Update failed")
             raise _http_fehler(500, "err.update_failed", grund=exc)
