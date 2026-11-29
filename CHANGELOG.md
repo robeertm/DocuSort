@@ -7,6 +7,14 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [Unreleased]
+
+### Fixed
+- WebKit still logged cancelled polling requests (`/api/activity`,
+  `/api/dashboard`) as access-control errors when a link was followed while a
+  request was in flight. Polling now also ends on `beforeunload`, and a
+  cancelled navigation no longer leaves it stopped.
+
 ## [1.9.7] - 2026-11-29
 
 ### Fixed

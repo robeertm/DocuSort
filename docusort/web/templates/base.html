@@ -10,8 +10,22 @@
   // request as an access-control error otherwise).
   (function () {
     var c = new AbortController();
-    window.dsAbortSignal = function () { return c.signal; };
-    addEventListener('pagehide', function () { c.abort(); });
+    var leaving = false;
+    // While a navigation is starting every new request is aborted at once; a
+    // cancelled navigation (e.g. a file download) re-enables polling.
+    window.dsAbortSignal = function () {
+      if (!leaving && c.signal.aborted) c = new AbortController();
+      return c.signal;
+    };
+    function stop() { leaving = true; c.abort(); }
+    addEventListener('pagehide', stop);
+    // beforeunload comes earlier than pagehide: WebKit cancels in-flight
+    // requests as soon as a navigation starts.
+    addEventListener('beforeunload', function () {
+      stop();
+      setTimeout(function () { leaving = false; }, 4000);
+    });
+    addEventListener('pageshow', function () { leaving = false; });
   })();
 </script>
 <script>
