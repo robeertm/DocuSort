@@ -644,7 +644,7 @@ function analyticsPage() {
     },
     async _refreshStatus() {
       try {
-        const r = await fetch('/api/receipts/reextract/status');
+        const r = await fetch('/api/receipts/reextract/status', { signal: dsAbortSignal() });
         if (!r.ok) return;
         const d = await r.json();
         if (!d.started && !d.running) return;

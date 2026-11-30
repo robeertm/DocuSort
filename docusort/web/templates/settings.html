@@ -1226,7 +1226,7 @@ function settingsPage() {
     },
     async refreshBridgeStatus() {
       try {
-        const r = await fetch('/api/bridge/status');
+        const r = await fetch('/api/bridge/status', { signal: dsAbortSignal() });
         if (r.ok) this.bridgeStatus = await r.json();
       } catch (e) {}
     },
@@ -1398,7 +1398,7 @@ function notificationsSettings() {
     },
     async init() {
       try {
-        const r = await fetch('/api/settings/notifications');
+        const r = await fetch('/api/settings/notifications', { signal: dsAbortSignal() });
         if (r.ok) {
           const d = await r.json();
           this.status = d;
@@ -1559,7 +1559,7 @@ function bridgeSettings() {
     },
     async refresh() {
       try {
-        const r = await fetch('/api/bridge/status');
+        const r = await fetch('/api/bridge/status', { signal: dsAbortSignal() });
         if (!r.ok) return;
         this.status = await r.json();
       } catch (e) { /* keep last known state */ }
@@ -1656,7 +1656,7 @@ function postwacheSettings() {
     fehler: '',
     async laden() {
       try {
-        const r = await fetch('/api/postwache/pairing');
+        const r = await fetch('/api/postwache/pairing', { signal: dsAbortSignal() });
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
         this.zeile = d.zeile || '';
@@ -1701,7 +1701,7 @@ function tailscaleSettings() {
     async init() { await this.holen(); },
     async holen() {
       try {
-        const r = await fetch('/api/tailscale/status');
+        const r = await fetch('/api/tailscale/status', { signal: dsAbortSignal() });
         if (r.ok) this.lage = await r.json();
       } catch (e) { /* eine stille Karte ist besser als eine kaputte Seite */ }
     },

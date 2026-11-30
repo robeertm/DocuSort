@@ -9,6 +9,13 @@ along the way rather than every single step.
 
 ## [Unreleased]
 
+### Fixed
+- Phone layout: every tappable control (logo link, checkbox rows, small
+  buttons, underlined links, sliders, text fields, arrow buttons) now has a
+  real box of at least 44 px, measured with the layout checker over all 14
+  views at 390/1512 px, light and dark (0 findings). Remaining fetches that
+  could end noisily on navigation in WebKit now use the abort signal too.
+
 ### Security
 - Dependency upkeep: the vulnerability audit of the locked packages is clean
   (no findings at any severity). Four locked packages were raised to their

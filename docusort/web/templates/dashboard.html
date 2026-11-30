@@ -647,7 +647,7 @@
           <span x-text="state.counts && state.counts.duplicate"></span> {{ t('hub.tile.reuploaded_suffix') }}
         </div>
       </a>
-      <a href="/finance" class="card p-3 hover:border-cyan-500/40">
+      <a href="/finance" class="card p-3 hover:border-cyan-500/40 col-span-2 sm:col-span-1">
         <div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('hub.tile.statements') }}</div>
         <div class="mt-1 text-2xl font-semibold tabular-nums text-cyan-300"
              x-text="(state.counts && state.counts.kontoauszug) || 0"></div>
@@ -1301,7 +1301,7 @@ function dashboard() {
        changes it, and then the switch response carries the new one. */
     async zieleLaden() {
       try {
-        const r = await fetch('/api/ai/targets');
+        const r = await fetch('/api/ai/targets', { signal: dsAbortSignal() });
         if (!r.ok) { this.aiZiele = []; return; }
         const d = await r.json();
         this.aiZiele = d.targets || [];
@@ -1861,7 +1861,7 @@ function katVorschlaege() {
     liste: [], busy: false, meldung: '', ok: false,
     async laden() {
       try {
-        const r = await fetch('/api/categories');
+        const r = await fetch('/api/categories', { signal: dsAbortSignal() });
         if (!r.ok) return;                       // z. B. ohne Recht: still
         const d = await r.json();
         this.liste = d.vorschlaege || [];
@@ -1898,7 +1898,7 @@ function absenderDoppelt() {
     gruppen: [], wahl: {}, busy: false, meldung: '', ok: false,
     async laden() {
       try {
-        const r = await fetch('/api/senders/groups');
+        const r = await fetch('/api/senders/groups', { signal: dsAbortSignal() });
         if (!r.ok) return;                      // z. B. ohne Recht: still
         this.gruppen = (await r.json()).gruppen || [];
         // Vorgekreuzt wird nur, was sich NUR in der Schreibweise
