@@ -1657,7 +1657,7 @@ function postwacheSettings() {
     async laden() {
       try {
         const r = await fetch('/api/postwache/pairing', { signal: dsAbortSignal() });
-        if (!r.ok) throw new ErrorDS.httpText(r.status);
+        if (!r.ok) throw new Error(DS.httpText(r.status));
         const d = await r.json();
         this.zeile = d.zeile || '';
       } catch (e) {
@@ -1982,7 +1982,7 @@ function syncSettings() {
       if (!confirm(T['settings.sync.confirm_delete'].replace('{name}', name))) return;
       const r = await fetch('/api/sync/remote/' + encodeURIComponent(name), { method: 'DELETE' });
       if (r.ok) location.reload();
-      else alertDS.httpText(r.status);
+      else alert(DS.httpText(r.status));
     },
 
     async saveTarget() {
