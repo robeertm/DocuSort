@@ -317,7 +317,8 @@ def _parse_amount(raw: str, decimal: str = "") -> float | None:
 
 def _detect_decimal(cells: list[str]) -> str:
     """Decide the decimal separator for a whole file from its amount cells.
-    Any comma anywhere → German (",") and every "." is a thousands dot.
+    A cell with both separators decides by the one that comes last. Any
+    other comma → German (",") and every "." is a thousands dot.
     Otherwise, a "." followed by exactly two digits at the end → English.
     Empty string when undecidable (falls back to the per-cell guess)."""
     saw_dot2 = saw_dot3 = False
@@ -325,6 +326,10 @@ def _detect_decimal(cells: list[str]) -> str:
         c = (c or "").strip()
         if not c:
             continue
+        if "," in c and "." in c:
+            # Both in one cell: whichever comes last is the decimal separator
+            # ("1.234,56" German, "-1,234.50" English).
+            return "," if c.rfind(",") > c.rfind(".") else "."
         if "," in c:
             return ","
         if re.search(r"\.\d{2}$", c):

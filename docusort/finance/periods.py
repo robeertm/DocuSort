@@ -43,15 +43,9 @@ def _parse(iso: str) -> date | None:
 
 def _clamp_day(year: int, month: int, day: int) -> date:
     """Return `day` of (year, month), clamped to the last valid day so
-    an anchor of 31 still resolves in February."""
-    day = max(1, min(28 if month == 2 else 30 if month in (4, 6, 9, 11) else 31, day))
-    # February leap-year correction: allow 29 when valid.
-    if month == 2:
-        try:
-            return date(year, 2, 29 if day >= 29 else day)
-        except ValueError:
-            return date(year, 2, 28)
-    return date(year, month, day)
+    an anchor of 31 still resolves in February (29th in a leap year)."""
+    letzter = (date(year + (month == 12), month % 12 + 1, 1) - timedelta(days=1)).day
+    return date(year, month, max(1, min(letzter, day)))
 
 
 def is_salary(tx: dict[str, Any], salary_match: str) -> bool:
