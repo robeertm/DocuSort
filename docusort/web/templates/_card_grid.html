@@ -31,7 +31,7 @@
               {# 🔑 Rechts oben statt links: links musste der ganze Inhalt mit `pl-7`
                  ausweichen, und das Kaestchen klebte trotzdem am Kategorie-Chip.
                  Rechts ist die Ecke ohnehin leer. #}
-              class="tap absolute top-2 right-3 z-10 h-5 w-5 rounded border-2 border-ink-600 bg-ink-900/70 opacity-100 sm:opacity-60 sm:group-hover:opacity-100 flex items-center justify-center transition"
+              class="tap card-select absolute top-2 z-10 h-5 w-5 rounded border-2 border-ink-600 bg-ink-900/70 opacity-100 sm:opacity-60 sm:group-hover:opacity-100 flex items-center justify-center transition"
               :class="selected.has({{ d.id }}) ? '!border-emerald-400 !bg-emerald-500/40 !opacity-100' : ''"
               :aria-label="selected.has({{ d.id }}) ? tr('library.deselect') : tr('library.select')">
         <svg x-show="selected.has({{ d.id }})" x-cloak
