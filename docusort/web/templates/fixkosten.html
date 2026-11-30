@@ -184,9 +184,9 @@
       <template x-for="i in visibleItems" :key="'m-' + i.uid">
         <div class="py-3">
           <div class="flex items-start gap-3">
-            <input type="checkbox" checked :disabled="busy" @change="toggleItem(i, $event.target.checked)"
+            <label class="cb-hit shrink-0"><input type="checkbox" checked :disabled="busy" @change="toggleItem(i, $event.target.checked)"
                    class="mt-1 shrink-0 rounded border-ink-600 bg-ink-900 accent-emerald-500"
-                   :aria-label="dispName(i)">
+                   :aria-label="dispName(i)"></label>
             <div class="min-w-0 flex-1">
               <a :href="txLink(i)" class="m-title block hover:text-emerald-300"
                  x-text="i.is_avg ? catLabel(i.category) + (' ' + tr('fixed.all_but_contracts')) : i.name"></a>
@@ -311,8 +311,8 @@
     <div class="sm:hidden px-4 m-list">
       <template x-for="i in data.expired" :key="'m-' + i.uid">
         <div class="flex items-start gap-3 py-3">
-          <input type="checkbox" :disabled="busy" @change="toggleItem(i, $event.target.checked)"
-                 class="mt-1 shrink-0 rounded border-ink-600 bg-ink-900 accent-emerald-500" :aria-label="i.name">
+          <label class="cb-hit shrink-0"><input type="checkbox" :disabled="busy" @change="toggleItem(i, $event.target.checked)"
+                 class="mt-1 shrink-0 rounded border-ink-600 bg-ink-900 accent-emerald-500" :aria-label="i.name"></label>
           <div class="min-w-0 flex-1">
             <a :href="txLink(i)" class="m-title block hover:text-emerald-300" x-text="i.name"></a>
             <div class="m-sub mt-0.5" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i)"></div>
@@ -372,8 +372,8 @@
     <div class="sm:hidden px-4 m-list">
       <template x-for="i in listedCandidates" :key="'m-' + i.uid">
         <div class="flex items-start gap-3 py-3">
-          <input type="checkbox" :disabled="busy" @change="toggleItem(i, $event.target.checked)"
-                 class="mt-1 shrink-0 rounded border-ink-600 bg-ink-900 accent-emerald-500" :aria-label="dispName(i)">
+          <label class="cb-hit shrink-0"><input type="checkbox" :disabled="busy" @change="toggleItem(i, $event.target.checked)"
+                 class="mt-1 shrink-0 rounded border-ink-600 bg-ink-900 accent-emerald-500" :aria-label="dispName(i)"></label>
           <div class="min-w-0 flex-1">
             <a :href="txLink(i)" class="m-title block hover:text-emerald-300"
                x-text="i.is_avg ? catLabel(i.category) + (' ' + tr('fixed.all_but_contracts_avg')) : i.name"></a>
