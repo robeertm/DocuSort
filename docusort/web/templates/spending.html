@@ -400,7 +400,7 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
           <span x-text="game.rank.icon"></span>
           <span x-text="game.rank.name"></span>
         </div>
-        <div class="chip bg-ink-900/40 text-ink-400 border border-ink-700/60" x-show="!game.rated" x-cloak
+        <div class="chip !whitespace-normal bg-ink-900/40 text-ink-400 border border-ink-700/60" x-show="!game.rated" x-cloak
              x-text="T.game_too_early.replace('{n}', game.countedDays).replace('{total}', game.totalDays)"></div>
       </div>
 

@@ -28,6 +28,9 @@ along the way rather than every single step.
   were regenerated to match.
 
 ### Fixed
+- Spending page, saving-game card: while the month has too few counted days the
+  "too early for a rating" chip no longer stays on one line, so it cannot push
+  past the screen edge on a 360 px phone (checked at 360 and 390 px).
 - Phone layout: every tappable control (logo link, checkbox rows, small
   buttons, underlined links, sliders, text fields, arrow buttons) now has a
   real box of at least 44 px, measured with the layout checker over all 14
