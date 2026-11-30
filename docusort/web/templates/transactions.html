@@ -882,7 +882,7 @@ function txExplorer() {
       this.loadCustomCats();
     },
     async loadCustomCats() {
-      try { const r = await fetch('/api/finance/categories'); const d = await r.json(); this.customCats = d.custom || []; this.cats = d.keys || this.cats; Object.assign(CAT_LABELS, d.labels || {}); } catch {}
+      try { const r = await fetch('/api/finance/categories', { signal: dsAbortSignal() }); const d = await r.json(); this.customCats = d.custom || []; this.cats = d.keys || this.cats; Object.assign(CAT_LABELS, d.labels || {}); } catch {}
     },
     async addCategory() {
       const c = await this.createCategory(this.newCatLabel, this.newCatFixed, this.newCatSaving);
@@ -934,7 +934,7 @@ function txExplorer() {
     },
 
     async loadPending() {
-      try { const r = await fetch('/api/finance/pending'); const d = await r.json(); this.pending = d.pending || []; } catch { this.pending = []; }
+      try { const r = await fetch('/api/finance/pending', { signal: dsAbortSignal() }); const d = await r.json(); this.pending = d.pending || []; } catch { this.pending = []; }
     },
     get pendingSum() { return this.pending.reduce((a, p) => a + (p.amount || 0), 0); },
     get unresolvedCount() { return this.unresolved.reduce((a, m) => a + (m.count || 0), 0); },
@@ -957,7 +957,7 @@ function txExplorer() {
 
     async loadPeriods() {
       try {
-        const r = await fetch('/api/finance/periods');
+        const r = await fetch('/api/finance/periods', { signal: dsAbortSignal() });
         const d = await r.json();
         this.periods = d.periods || [];
         this.anchorDay = d.anchor_day || 23;
@@ -1003,7 +1003,7 @@ function txExplorer() {
       } catch (e) { this.flash(false, e.message || String(e)); }
     },
     async loadRules() {
-      try { const r = await fetch('/api/finance/rules'); const d = await r.json(); this.rules = d.rules || []; } catch {}
+      try { const r = await fetch('/api/finance/rules', { signal: dsAbortSignal() }); const d = await r.json(); this.rules = d.rules || []; } catch {}
     },
     async assignMerchant(m, cat) {
       if (!cat) return;
