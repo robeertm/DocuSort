@@ -60,6 +60,12 @@
      the page; vertical overflow stays visible so dropdowns / popups
      aren't cut off. */
   .card { overflow-x: clip; }
+  /* A card grid never ends in a lone half row: the last card(s) take the rest of the row. */
+  @media (min-width: 640px) and (max-width: 1023px) { .fill-grid > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+  @media (min-width: 1024px) {
+    .fill-grid > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+    .fill-grid > :last-child:nth-child(3n+2) { grid-column: span 2; }
+  }
   /* Selection box of a library card: 12 px from the edge so its enlarged touch area stays inside the card. */
   .card-select { right: 0.75rem; }
 
@@ -69,6 +75,14 @@
     html a.tap, html button.tap:not(.absolute), html label.tap { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
     label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 44px; display: flex; align-items: center; gap: 0.5rem; }
     label.inline-flex:has(> input[type=checkbox]) { display: inline-flex; }
+    body a.hit44 { display: inline-flex; align-items: center; min-height: 44px; }
+    label.cb-hit:has(> input) { min-width: 44px; min-height: 44px; margin: -7px -11px -11px -11px; justify-content: center; }
+    .dup-keep { max-width: 100%; min-width: 0; flex-wrap: wrap; }
+    .dup-keep select { min-width: 0; max-width: 100%; flex: 1 1 auto; }
+    .dup-row { flex-wrap: wrap; }
+    .dup-row a { flex: 1 0 100%; order: 3; white-space: normal; min-height: 44px; display: flex; align-items: center; }
+    .dup-row > span:last-of-type { order: 4; }
+    .doc-foot > span { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
     a.logo-link { min-width: 44px; justify-content: center; }
     a.underline { display: inline-block; min-width: 44px; text-align: center; padding: 14px 4px; margin: -14px -4px; }
     summary.cursor-pointer { min-height: 44px; padding-block: max(0px, calc((44px - 1lh) / 2)); box-sizing: border-box; }

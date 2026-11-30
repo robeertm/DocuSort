@@ -52,7 +52,7 @@
           </span>
           <span class="text-[11px] font-mono text-ink-500" title="content_hash">{{ g.content_hash[:16] }}…</span>
         </div>
-        <div class="flex items-center gap-2 text-xs">
+        <div class="dup-keep flex items-center gap-2 text-xs">
           <span class="text-ink-500">{{ t('duplicates.keep_label') }}</span>
           <select x-model="keepers['{{ g.content_hash }}']"
                   class="rounded bg-ink-900/60 border border-ink-700 px-2 py-1 text-xs">
@@ -71,7 +71,7 @@
       </div>
       <ul class="divide-y divide-ink-800/60">
         {% for d in g.docs %}
-        <li class="py-2 flex items-baseline gap-3 text-sm">
+        <li class="dup-row py-2 flex items-baseline gap-3 text-sm">
           <span class="text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded font-mono"
                 :class="keepers['{{ g.content_hash }}'] == {{ d.id }} ? 'bg-emerald-500/15 text-emerald-300' : 'bg-ink-800 text-ink-500'"
                 x-text="keepers['{{ g.content_hash }}'] == {{ d.id }} ? tr('duplicates.badge_keep') : tr('duplicates.badge_trash')"></span>

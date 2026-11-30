@@ -16,7 +16,7 @@
    filter out here by hand is how sort and the date ranges came to be
    silently dropped on the way in. #}
 {% set _qs = slice_qs | default('', true) %}
-<div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+<div class="fill-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
   {% for d in docs %}
     <a href="/document/{{ d.id }}{{ _qs }}"
        class="card p-4 hover:border-emerald-500/40 hover:bg-ink-800/80 transition group relative min-w-0 overflow-hidden"
