@@ -83,7 +83,7 @@
     .dup-row a { flex: 1 0 100%; order: 3; white-space: normal; min-height: 44px; display: flex; align-items: center; }
     .dup-row > span:last-of-type { order: 4; }
     .doc-foot > span { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
-    a.logo-link { min-width: 44px; justify-content: center; }
+    nav a[href="/"] { min-width: 44px; justify-content: center; }
     a.underline { display: inline-block; min-width: 44px; text-align: center; padding: 14px 4px; margin: -14px -4px; }
     summary.cursor-pointer { min-height: 44px; padding-block: max(0px, calc((44px - 1lh) / 2)); box-sizing: border-box; }
     input:is([type=text],[type=search],[type=number],[type=password],[type=date],[type=email],[type=url],[type=time],:not([type])), select, textarea { min-height: 44px; box-sizing: border-box; }
@@ -152,7 +152,7 @@
        ]),
   ] %}
   <nav class="mx-auto max-w-screen-2xl px-3 sm:px-4 py-2.5 sm:py-3 flex items-center gap-1.5 sm:gap-x-2.5 2xl:gap-x-4">
-    <a href="/" class="flex items-center gap-2 font-semibold tracking-tight text-lg shrink-0 min-h-[44px] logo-link">
+    <a href="/" class="flex items-center gap-2 font-semibold tracking-tight text-lg shrink-0 min-h-[44px]">
       <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-300">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="h-5 w-5">
           <path d="M4 4h10l6 6v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>

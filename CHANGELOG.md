@@ -7,14 +7,7 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
-## [Unreleased]
-
-### Fixed
-- Phone layout: every tappable control (logo link, checkbox rows, small
-  buttons, underlined links, sliders, text fields, arrow buttons) now has a
-  real box of at least 44 px, measured with the layout checker over all 14
-  views at 390/1512 px, light and dark (0 findings). Remaining fetches that
-  could end noisily on navigation in WebKit now use the abort signal too.
+## [1.9.8] - 2026-11-30
 
 ### Security
 - Dependency upkeep: the vulnerability audit of the locked packages is clean
@@ -25,6 +18,11 @@ along the way rather than every single step.
   were regenerated to match.
 
 ### Fixed
+- Phone layout: every tappable control (logo link, checkbox rows, small
+  buttons, underlined links, sliders, text fields, arrow buttons) now has a
+  real box of at least 44 px, measured with the layout checker over all 14
+  views at 390/1512 px, light and dark (0 findings). Remaining fetches that
+  could end noisily on navigation in WebKit now use the abort signal too.
 - WebKit still logged cancelled polling requests (`/api/activity`,
   `/api/dashboard`) as access-control errors when a link was followed while a
   request was in flight. Polling now also ends on `beforeunload`, and a
