@@ -407,7 +407,7 @@ function rechnungen() {
       try {
         const p = this.adresse();
         const r = await fetch('/api/rechnungen?' + p.toString());
-        if (!r.ok) throw new ErrorDS.httpText(r.status);
+        if (!r.ok) throw new Error(DS.httpText(r.status));
         this.daten = await r.json();
         this.stand = new Date().toLocaleTimeString(DS_LOCALE);
         /* Die sichtbare Adresse mitführen, damit ein Blick teilbar ist. */
@@ -429,7 +429,7 @@ function rechnungen() {
       try {
         const r = await fetch('/api/document/' + z.id + '/deadline-done?done=' + an,
                               {method: 'POST'});
-        if (!r.ok) throw new ErrorDS.httpText(r.status);
+        if (!r.ok) throw new Error(DS.httpText(r.status));
         await this.holen();
       } catch (e) { this.meldung = DS.errText(e); }
       this.busy = null;

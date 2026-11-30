@@ -979,7 +979,7 @@ function txExplorer() {
       try {
         const r = await fetch('/api/settings/finance', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ period_anchor_day: day }) });
-        if (!r.ok) throw new ErrorDS.httpText(r.status);
+        if (!r.ok) throw new Error(DS.httpText(r.status));
         this.flash(true, (tr('tx.anchor_saved')).replace('{d}', day));
         await this.loadPeriods();
       } catch (e) { this.flash(false, DS.errText(e)); }

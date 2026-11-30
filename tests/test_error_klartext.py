@@ -22,3 +22,27 @@ def test_views_have_no_raw_http_or_message():
             continue
         assert not re.search(r"['\"`]HTTP ?['\"`]? ?\+|HTTP \$\{", s), f.name
         assert "e.message || String(e)" not in s, f.name
+
+
+def test_no_glued_helper_calls():
+    for f in (ROOT / "docusort/web/templates").glob("*.html"):
+        s = f.read_text(encoding="utf-8")
+        assert not re.search(r"(Error|alert)DS\.", s), f.name
+
+
+def test_inline_scripts_parse():
+    import shutil, subprocess, tempfile
+    node = shutil.which("node")
+    if not node:
+        import pytest
+        pytest.skip("node missing")
+    for f in (ROOT / "docusort/web/templates").glob("*.html"):
+        s = f.read_text(encoding="utf-8")
+        for i, m in enumerate(re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", s, re.S)):
+            code = m.group(1)
+            code = re.sub(r"\{%.*?%\}", "", code, flags=re.S)
+            code = re.sub(r"\{\{.*?\}\}", "null", code, flags=re.S)
+            with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as t:
+                t.write(code)
+            r = subprocess.run([node, "--check", t.name], capture_output=True, text=True)
+            assert r.returncode == 0, f"{f.name} script {i}: {r.stderr[:300]}"
