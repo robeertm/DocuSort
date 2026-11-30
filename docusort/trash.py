@@ -66,6 +66,19 @@ def delete_document(doc_id: int, settings: AppSettings, db: Database) -> dict:
         return {"doc_id": doc_id, "trash_path": source_str,
                 "file_missing": True}
 
+    # 🔴 A DUPLICATE NOTE SHARES ITS FILE WITH THE ORIGINAL. `main.py` records
+    # a second upload of the same bytes as a `duplicate` row that carries the
+    # original's library_path. Trashing that note moved the ONE file into
+    # _Trash/ and left the original pointing at nothing; the "keep the first,
+    # trash the rest" button did exactly that to every kept document.
+    # While another live row still needs the file, only this row is flagged —
+    # the file stays where it is, like in the "file already missing" case.
+    if any(not r["deleted_at"] for r in db.rows_sharing_path(doc_id, source_str)):
+        db.mark_deleted(doc_id, source_str)
+        logger.info("Trashed doc %d (file shared with another document, left in place): %s",
+                    doc_id, source_str)
+        return {"doc_id": doc_id, "trash_path": source_str, "file_shared": True}
+
     # Preserve the original sub-path (YYYY/Category/filename) under _Trash/
     library_root = settings.paths.library
     try:
@@ -79,6 +92,8 @@ def delete_document(doc_id: int, settings: AppSettings, db: Database) -> dict:
     shutil.move(str(source), str(target))
 
     db.mark_deleted(doc_id, str(target))
+    # Rows trashed earlier while this file was still shared follow it now.
+    db.repoint_deleted_rows(source_str, str(target))
     logger.info("Trashed doc %d: %s -> %s", doc_id, source, target)
     return {"doc_id": doc_id, "trash_path": str(target)}
 
@@ -122,9 +137,11 @@ def restore_document(doc_id: int, settings: AppSettings, db: Database) -> dict:
         # library; say so instead of refusing to undo.
         ziel = _restore_target(settings, source)
         db.mark_restored(doc_id, str(ziel))
+        # A row that shared the file may already have carried it back.
+        gefehlt = not ziel.exists()
         logger.warning("Restored doc %d but the file is gone from the trash: %s",
                        doc_id, source)
-        return {"doc_id": doc_id, "library_path": str(ziel), "file_missing": True}
+        return {"doc_id": doc_id, "library_path": str(ziel), "file_missing": gefehlt}
 
     target = _uniquify(_restore_target(settings, source))
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -140,7 +157,8 @@ def purge_document(doc_id: int, settings: AppSettings, db: Database) -> dict:
     if not doc:
         raise ValueError(_u("err.doc_missing", doc_id=doc_id))
     source = Path(doc["library_path"])
-    if source.exists():
+    # The file goes with its LAST row only (see delete_document).
+    if source.exists() and not db.rows_sharing_path(doc_id, doc["library_path"]):
         source.unlink()
     # Also clean up the processed-copy if it was set.
     proc = doc.get("processed_path")

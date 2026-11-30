@@ -2266,6 +2266,35 @@ class Database:
                 (new_library_path, doc_id),
             )
 
+    def rows_sharing_path(self, doc_id: int, library_path: str) -> list[dict[str, Any]]:
+        """The OTHER rows (id, deleted_at) that point at the same file.
+
+        A document that was uploaded twice is recorded as a `duplicate` row
+        that shares `library_path` with the original — there is only one file
+        on disk. Whoever moves or deletes that file has to know who else
+        still needs it."""
+        if not library_path:
+            return []
+        with self._lock:
+            rows = self._conn.execute(
+                "SELECT id, deleted_at FROM documents "
+                "WHERE library_path = ? AND id != ?",
+                (library_path, doc_id),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def repoint_deleted_rows(self, old_path: str, new_path: str) -> None:
+        """Rows already in the trash that still name `old_path` follow the
+        file when it moves into the trash."""
+        if not old_path:
+            return
+        with self._lock:
+            self._conn.execute(
+                "UPDATE documents SET library_path = ? "
+                "WHERE library_path = ? AND deleted_at IS NOT NULL",
+                (new_path, old_path),
+            )
+
     def purge(self, doc_id: int) -> None:
         """Permanent delete — row gone, FTS index cleaned via trigger."""
         with self._lock:

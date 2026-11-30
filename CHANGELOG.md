@@ -14,6 +14,26 @@ along the way rather than every single step.
   `/api/dashboard`) as access-control errors when a link was followed while a
   request was in flight. Polling now also ends on `beforeunload`, and a
   cancelled navigation no longer leaves it stopped.
+- **Trashing or purging a duplicate note took the original's file with it.**
+  A document uploaded twice is recorded as a `duplicate` row that points at
+  the same file as the original. Moving it to the trash moved that one file
+  (the original was left pointing at nothing), and emptying the trash deleted
+  it for good — "keep the first, trash the rest" did this to every kept
+  document. The file now moves or goes only with its last row; the rows that
+  shared it follow it into the trash and come back with it.
+- A CSV file in English number format with thousands separators
+  (`-1,234.50`) was read as German: −1.23 instead of −1234.50, and `12.34`
+  as 1234. A cell that holds both separators now decides by the one that
+  comes last.
+- The salary-period anchor day and the month arithmetic of the free time
+  windows never resolved to 29 February in a leap year (the day was clamped
+  to 28 first).
+
+### Added
+- Tests for the three riskiest modules that had none: the trash (delete,
+  restore, purge, shared files), the salary periods and time windows, and the
+  bank CSV import (amounts, encodings, separators, duplicates, healing of
+  misread amounts). Each was checked against deliberately broken code.
 
 ## [1.9.7] - 2026-11-29
 
