@@ -490,7 +490,7 @@
               x-data="{ extracting: false }"
               @click="extracting = true;
                 fetch('/api/document/{{ doc.id }}/receipt/extract', { method: 'POST' })
-                  .then(r => r.ok ? location.reload() : alert('Extraction failed'))
+                  .then(r => r.ok ? location.reload() : alert(tr('common.err.extract')))
                   .finally(() => extracting = false)"
               :disabled="extracting"
               class="btn-primary text-sm"
@@ -832,10 +832,10 @@ function diagnosticsPanel(docId) {
       this.busy = true; this.error = ''; this.result = null;
       try {
         const r = await fetch('/api/document/' + docId + '/diagnostics');
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) throw new ErrorDS.httpText(r.status);
         this.result = await r.json();
       } catch (e) {
-        this.error = e.message || String(e);
+        this.error = DS.errText(e);
       } finally {
         this.busy = false;
       }
@@ -881,7 +881,7 @@ function editForm({ category, subcategory, cats, subMap, catLabels, subLabels })
           body: JSON.stringify({ name: name.trim(), parent: parent || '' }),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.cats = d.categories;
         this.subMap = d.subcategory_map;
         if (parent) { this.subcategory = d.name; this.vorherSub = d.name; }
@@ -894,7 +894,7 @@ function editForm({ category, subcategory, cats, subMap, catLabels, subLabels })
         this.catMsg = tr('cat.created').replace('{name}', d.name);
       } catch (e) {
         this.catOk = false;
-        this.catMsg = e.message || String(e);
+        this.catMsg = DS.errText(e);
       }
     },
   };
@@ -1057,7 +1057,7 @@ function retryWidget(docId) {
       try {
         const r = await fetch('/api/document/' + docId + '/retry', { method: 'POST' });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || 'HTTP ' + r.status);
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
 
         const nach = catLabel(d.category) + (d.subcategory ? ' / ' + d.subcategory : '');
         const vor  = catLabel(d.category_before)
@@ -1089,7 +1089,7 @@ function retryWidget(docId) {
         }
       } catch (e) {
         this.isError = true;
-        this.message = tr('retry.failed') + ' ' + (e.message || e);
+        this.message = tr('retry.failed') + ' ' + DS.errText(e);
       } finally { this.busy = false; }
     },
   };
@@ -1170,10 +1170,10 @@ function receiptEditor(docId, initial, shopTypes, itemCategories, paymentMethods
           body: JSON.stringify(payload),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || 'HTTP ' + r.status);
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.ok = true; this.message = T['receipt.saved'];
       } catch (e) {
-        this.ok = false; this.message = (e.message || String(e));
+        this.ok = false; this.message = (DS.errText(e));
       } finally { this.saving = false; }
     },
     async reextract() {
@@ -1182,10 +1182,10 @@ function receiptEditor(docId, initial, shopTypes, itemCategories, paymentMethods
       try {
         const r = await fetch('/api/document/' + this.docId + '/receipt/extract', { method: 'POST' });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || 'HTTP ' + r.status);
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         location.reload();
       } catch (e) {
-        this.ok = false; this.message = (e.message || String(e));
+        this.ok = false; this.message = (DS.errText(e));
       } finally { this.reextracting = false; }
     },
   };
@@ -1206,12 +1206,12 @@ function trashWidget(docId, inTrash) {
       try {
         const r = await fetch('/api/document/' + docId + '/' + action, { method: 'POST' });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || 'HTTP ' + r.status);
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.message = tr(afterKey);
         setTimeout(() => { location.href = redirect; }, 900);
       } catch (e) {
         this.isError = true;
-        this.message = (e.message || String(e));
+        this.message = (DS.errText(e));
       } finally { this.busy = false; }
     },
     // A deleted document cannot be shown any more, so these go to the list.

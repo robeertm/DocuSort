@@ -9,6 +9,14 @@ along the way rather than every single step.
 
 ## [Unreleased]
 
+### Changed
+- Failures and empty states speak plain language with a "what now" hint in all
+  five languages: a server that cannot be reached, an ended session, a missing
+  item, a too-large file and server errors no longer show a raw `HTTP 500` or
+  the browser's `Load failed`; they use one shared helper in every view. The
+  empty texts for library search, bookings filter and receipt search now say
+  what to change.
+
 ### Fixed
 - Phone layout: every tappable control (logo link, checkbox rows, small
   buttons, underlined links, sliders, text fields, arrow buttons) now has a

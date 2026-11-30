@@ -562,7 +562,7 @@ function setupWizard() {
         });
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + r.status));
+          throw new Error(d.detail || DS.httpText(r.status));
         }
 
         // Persist host/port too if the user touched the Advanced disclosure
@@ -578,7 +578,7 @@ function setupWizard() {
 
         this.step = 3;
       } catch (e) {
-        this.error = e.message || String(e);
+        this.error = DS.errText(e);
       } finally {
         this.saving = false;
       }
@@ -599,7 +599,7 @@ function setupWizard() {
       try {
         const r = await fetch('/api/fs/list?path=' + encodeURIComponent(path));
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) { this.picker.error = d.detail || ('HTTP ' + r.status); return; }
+        if (!r.ok) { this.picker.error = d.detail || DS.httpText(r.status); return; }
         this.picker.path      = d.path;
         this.picker.parent    = d.parent;
         this.picker.entries   = d.entries || [];
@@ -685,7 +685,7 @@ function setupWizard() {
           });
           if (!r.ok) {
             const d = await r.json().catch(() => ({}));
-            throw new Error(d.detail || ('HTTP ' + r.status));
+            throw new Error(d.detail || DS.httpText(r.status));
           }
           this.syncOk = true;
           this.syncMessage = tr('settings.sync.local_saved');
@@ -724,7 +724,7 @@ function setupWizard() {
         }
         if (!res.ok) {
           const d = await res.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + res.status));
+          throw new Error(d.detail || DS.httpText(res.status));
         }
 
         const test = await fetch('/api/sync/test/' + encodeURIComponent(this.syncName), { method: 'POST' });
@@ -742,7 +742,7 @@ function setupWizard() {
         });
         if (!r2.ok) {
           const d = await r2.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + r2.status));
+          throw new Error(d.detail || DS.httpText(r2.status));
         }
 
         this.syncOk = true;
@@ -750,7 +750,7 @@ function setupWizard() {
         setTimeout(() => { this.step = 4; }, 600);
       } catch (e) {
         this.syncOk = false;
-        this.syncMessage = e.message || String(e);
+        this.syncMessage = DS.errText(e);
       } finally {
         this.saving = false;
       }

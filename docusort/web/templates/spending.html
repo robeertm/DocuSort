@@ -1055,14 +1055,14 @@ function spendingPage(initial) {
       const saving = window.confirm(this.T.new_saving.replace('{label}', label.trim()));
       fetch('/api/finance/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ label: label.trim(), is_fixed: fixed, is_saving: saving }) })
-        .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status)); return j; })
+        .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.detail || DS.httpText(r.status)); return j; })
         .then((j) => {
           if (j.keys) this.d.cats = j.keys;
           if (j.labels) this.d.labels = Object.assign({}, this.d.labels || {}, j.labels);
           this.flash(true, this.T.new_done.replace('{label}', j.category.label));
           this.$nextTick(() => then(j.category.key));
         })
-        .catch((e) => this.flash(false, e.message || String(e)));
+        .catch((e) => this.flash(false, DS.errText(e)));
     },
     async recat(row, ev) {
       const cat = ev.target.value;
@@ -1079,7 +1079,7 @@ function spendingPage(initial) {
       try {
         const r = await fetch('/api/transactions/categorize', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ids: [row.id], category: cat, learn: merken, scope: 'auto' }) });
-        const j = await r.json(); if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        const j = await r.json(); if (!r.ok) throw new Error(j.detail || DS.httpText(r.status));
         // Und die Rueckmeldung sagt, WIEVIELE es getroffen hat — nicht nur,
         // dass etwas passiert ist.
         if (merken && ((j.rules || 0) || (j.applied || 0))) {
@@ -1092,7 +1092,7 @@ function spendingPage(initial) {
         }
         this.lernSchalter(row.id, false);
         await this.reload();
-      } catch (e) { this.flash(false, e.message || String(e)); ev.target.value = row.category; }
+      } catch (e) { this.flash(false, DS.errText(e)); ev.target.value = row.category; }
       finally { this.busy = false; }
     },
     flash(ok, msg) { this.message = msg; this.messageOk = ok; setTimeout(() => { this.message = ''; }, 3500); },

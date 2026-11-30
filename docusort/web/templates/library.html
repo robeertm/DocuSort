@@ -50,7 +50,7 @@
       <button type="button" x-data
               @click="if (confirm(tr('trash.confirm_empty'))) {
                 fetch('/api/trash/empty', { method: 'POST' })
-                  .then(r => r.ok ? location.reload() : r.json().then(d => alert(d.detail || ('HTTP '+r.status))));
+                  .then(r => r.ok ? location.reload() : r.json().then(d => alert(d.detail || DS.httpText(r.status))));
               }"
               class="btn-ghost text-rose-300 hover:bg-rose-500/10">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="h-4 w-4">
@@ -483,7 +483,7 @@ document.addEventListener('alpine:init', () => {
       });
       if (!r.ok) {
         const d = await r.json().catch(() => ({}));
-        alert(d.detail || ('HTTP ' + r.status));
+        alert(d.detail || DS.httpText(r.status));
         return null;
       }
       this.clear();
@@ -509,9 +509,9 @@ document.addEventListener('alpine:init', () => {
           body: JSON.stringify({ name: name.trim() }),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         return this.recategorize(d.name);
-      } catch (e) { alert(e.message || String(e)); }
+      } catch (e) { alert(DS.errText(e)); }
     },
     async recategorize(category) {
       if (!category) return;

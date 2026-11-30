@@ -423,10 +423,10 @@ function budgetSeite(initial) {
                                  gekuendigt: this.gekuendigt, notizen: this.d.notizen }),
         });
         const j = await r.json();
-        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(j.detail || DS.httpText(r.status));
         if (j.rechnung) this.r = j.rechnung;
         this.flash(true, tr('budget.saved'));
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
       finally { this.busy = false; }
     },
     async neuLaden() {
@@ -443,9 +443,9 @@ function budgetSeite(initial) {
       try {
         const r = await fetch('/api/budget/ai?monate=' + this.monate, { method: 'POST' });
         const j = await r.json();
-        if (!r.ok) throw new Error(j.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(j.detail || DS.httpText(r.status));
         this.kiWarten();
-      } catch (e) { this.kiLaeuft = false; this.kiStand = ''; this.flash(false, e.message || String(e)); }
+      } catch (e) { this.kiLaeuft = false; this.kiStand = ''; this.flash(false, DS.errText(e)); }
     },
     kiWarten() {
       const tick = async () => {
