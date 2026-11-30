@@ -870,11 +870,11 @@ function txExplorer() {
         const r = await fetch('/api/finance/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ label, is_fixed: !!isFixed, is_saving: !!isSaving }) });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.applyCategoryList(d);
         this.flash(true, (tr('tx.cat_created')).replace('{name}', d.category.label));
         return d.category;
-      } catch (e) { this.flash(false, e.message || String(e)); return null; }
+      } catch (e) { this.flash(false, DS.errText(e)); return null; }
     },
     applyCategoryList(d) {
       if (d.keys) this.cats = d.keys;
@@ -893,27 +893,27 @@ function txExplorer() {
       try {
         const r = await fetch('/api/finance/categories/' + encodeURIComponent(c.key), { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ label: label.trim() }) });
-        const d = await r.json(); if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        const d = await r.json(); if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.applyCategoryList(d); this.flash(true, 'Umbenannt.'); this.reload();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
     async toggleFlag(c, flag, on) {
       try {
         const r = await fetch('/api/finance/categories/' + encodeURIComponent(c.key), { method: 'PATCH', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ [flag]: !!on }) });
-        const d = await r.json(); if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        const d = await r.json(); if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.loadCustomCats();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
     async deleteCategory(c) {
       if (!window.confirm(`„${c.label}“ {{ t('tx.delete_cat_q') }}`)) return;
       try {
         const r = await fetch('/api/finance/categories/' + encodeURIComponent(c.key), { method: 'DELETE' });
-        const d = await r.json(); if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        const d = await r.json(); if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.applyCategoryList(d);
         this.flash(true, `{{ t('tx.deleted') }} ${d.bookings} {{ t('tx.back_to_other') }} ${d.rules} {{ t('tx.rules_removed') }}`);
         this.reload(); this.loadRules(); if (this.unresolvedLoaded) this.loadUnresolved();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
 
     init() {
@@ -979,10 +979,10 @@ function txExplorer() {
       try {
         const r = await fetch('/api/settings/finance', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ period_anchor_day: day }) });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) throw new ErrorDS.httpText(r.status);
         this.flash(true, (tr('tx.anchor_saved')).replace('{d}', day));
         await this.loadPeriods();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
 
     toggleUnresolved() {
@@ -1000,7 +1000,7 @@ function txExplorer() {
         const d = await r.json();
         this.unresolved = d.merchants || [];
         this.unresolvedLoaded = true;
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
     async loadRules() {
       try { const r = await fetch('/api/finance/rules', { signal: dsAbortSignal() }); const d = await r.json(); this.rules = d.rules || []; } catch {}
@@ -1015,33 +1015,33 @@ function txExplorer() {
         const r = await fetch('/api/finance/rules', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ kind, value, category: cat, name: m.name, iban: m.iban || '' }) });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         m._done = true;
         this.flash(true, (tr('tx.rule_learned')).replace('{name}', m.name).replace('{cat}', this.catLabel(cat)).replace('{n}', d.applied));
         this.loadRules();
         this.reload();
         setTimeout(() => this.loadUnresolved(), 300);
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
       finally { this.busy = false; }
     },
     async deleteRule(r) {
       try {
         const res = await fetch('/api/finance/rules/' + r.id, { method: 'DELETE' });
         const d = await res.json();
-        if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+        if (!res.ok) throw new Error(d.detail || DS.httpText(res.status));
         this.flash(true, `{{ t('tx.rule_deleted') }} ${d.reverted} {{ t('tx.fall_back') }}`);
         this.loadRules(); this.reload(); if (this.unresolvedLoaded) this.loadUnresolved();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
     async reclassify() {
       this.busy = true;
       try {
         const r = await fetch('/api/finance/reclassify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.flash(true, `{{ t('tx.detection_ran') }} ${d.changed} {{ t('tx.cats_changed') }} ${d.explained} {{ t('tx.reasons_added') }} ${d.kept} {{ t('tx.unchanged') }}`);
         this.reload(); if (this.unresolvedLoaded) this.loadUnresolved();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
       finally { this.busy = false; }
     },
     async aiCategorize() {
@@ -1049,10 +1049,10 @@ function txExplorer() {
         const r = await fetch('/api/finance/ai-categorize', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ category: this.unresolvedCat }) });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         if (!d.started) { this.flash(true, d.reason === 'nothing to classify' ? tr('tx.nothing_for_ai') : tr('tx.ai_running')); }
         this.pollAi(false);
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
     async pollAi(once) {
       try {
@@ -1099,11 +1099,11 @@ function txExplorer() {
         // A newer reload started while we were waiting — drop this
         // result on the floor so we don't overwrite the fresh state.
         if (token !== this._reqToken) return;
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.rows = d.transactions || [];
         if (d.aggregate) this.agg = d.aggregate;
       } catch (e) {
-        if (token === this._reqToken) this.flash(false, e.message || String(e));
+        if (token === this._reqToken) this.flash(false, DS.errText(e));
       } finally {
         if (token === this._reqToken) this.loading = false;
       }
@@ -1121,10 +1121,10 @@ function txExplorer() {
         // Filter changed underneath us — abandon this page since it
         // belongs to a different filter.
         if (token !== this._reqToken) return;
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.rows = this.rows.concat(d.transactions || []);
       } catch (e) {
-        if (token === this._reqToken) this.flash(false, e.message || String(e));
+        if (token === this._reqToken) this.flash(false, DS.errText(e));
       } finally {
         if (token === this._reqToken) this.loading = false;
       }
@@ -1228,7 +1228,7 @@ function txExplorer() {
           body: JSON.stringify({ ids: [tx.id], category: cat, learn: this.learn }),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         tx.category = cat; tx.category_source = 'manual'; tx.category_reason = tr('tx.by_hand');
         if (this.learn && d.rules) {
           const who = (d.merchants || [tx.counterparty])[0] || '—';
@@ -1242,7 +1242,7 @@ function txExplorer() {
           this.reloadAggOnly();
         }
         if (this.unresolvedLoaded) this.loadUnresolved();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
 
     // 🔑 Eine Buchung ist besonders, wenn ihr Schalter gesetzt ist ODER
@@ -1266,7 +1266,7 @@ function txExplorer() {
           body: JSON.stringify({ ids, besonders: an }),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         for (const row of this.rows) {
           if (this.selected.has(row.id)) row.besonders = an ? 1 : 0;
         }
@@ -1275,7 +1275,7 @@ function txExplorer() {
           .replace('{n}', d.changed));
         this.reloadAggOnly();
       } catch (e) {
-        this.flash(false, e.message || String(e));
+        this.flash(false, DS.errText(e));
       } finally { this.busy = false; }
     },
 
@@ -1291,7 +1291,7 @@ function txExplorer() {
           body: JSON.stringify({ ids, category: cat, learn: this.learn }),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         for (const row of this.rows) {
           if (this.selected.has(row.id)) { row.category = cat; row.category_source = 'manual'; }
         }
@@ -1305,7 +1305,7 @@ function txExplorer() {
         if (this.learn && d.rules) { this.loadRules(); this.reload(); } else { this.reloadAggOnly(); }
         if (this.unresolvedLoaded) this.loadUnresolved();
       } catch (e) {
-        this.flash(false, e.message || String(e));
+        this.flash(false, DS.errText(e));
       } finally { this.busy = false; }
     },
 

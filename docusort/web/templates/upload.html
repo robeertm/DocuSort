@@ -396,7 +396,7 @@ function uploader() {
         const iban = ibanOverride || "";
         if (iban) form.append("account_iban", iban);
         const r = await fetch("/upload", { method: "POST", body: form });
-        if (!r.ok) throw new Error("HTTP " + r.status);
+        if (!r.ok) throw new Error(DS.httpText(r.status));
         const res = await r.json();
         if (res.rejected && res.rejected.includes(blob.name)) {
           it.stage = "error"; it.message = "format";
@@ -439,7 +439,7 @@ function uploader() {
         }
       } catch (e) {
         it.stage = "error";
-        it.message = String(e && e.message ? e.message : e);
+        it.message = DS.errText(e);
       }
 
       await idbPatch(it.id, {

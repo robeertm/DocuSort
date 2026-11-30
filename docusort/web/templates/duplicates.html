@@ -112,14 +112,14 @@ function duplicatesPage(initialGroups) {
           body: JSON.stringify(body),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.ok = true;
         this.message = tr('duplicates.done', {n: d.trashed_n,
                                               groups: d.remaining_groups});
         setTimeout(() => window.location.reload(), 1500);
       } catch (e) {
         this.ok = false;
-        this.message = e.message || String(e);
+        this.message = DS.errText(e);
       } finally { this.busy = false; }
     },
     cleanAll() {

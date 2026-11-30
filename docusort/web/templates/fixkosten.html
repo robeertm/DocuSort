@@ -497,9 +497,9 @@ function fixkosten() {
         try {
           const r = await fetch('/api/finance/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ label: label.trim(), is_fixed: fixed }) });
-          const d = await r.json(); if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+          const d = await r.json(); if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
           this.cats = d.keys; Object.assign(CAT_LABELS, d.labels); cat = d.category.key;
-        } catch (e) { this.flash(false, e.message || String(e)); return; }
+        } catch (e) { this.flash(false, DS.errText(e)); return; }
       }
       if (!cat || cat === i.category) return;
       this.busy = true;
@@ -508,13 +508,13 @@ function fixkosten() {
           body: JSON.stringify(i.clusters > 1
             ? { kind: 'merchant_amount', value: i.amount_rule, category: cat, name: i.name }
             : { kind: 'merchant', value: i.key, category: cat, name: i.name }) });
-        const d = await r.json(); if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        const d = await r.json(); if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.flash(true, (tr('fixed.recat_done'))
           .replace('{name}', i.name)
           .replace('{amt}', i.clusters > 1 ? ' (' + this.fmtEur(i.amount) + ')' : '')
           .replace('{cat}', this.catLabel(cat)));
         await this.load();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
       finally { this.busy = false; }
     },
     sumBy(fn) { return this.data.items.filter(fn).reduce((a, i) => a + i.monthly, 0); },
@@ -526,21 +526,21 @@ function fixkosten() {
       try {
         const r = await fetch('/api/finance/fixed-costs?months=' + this.months + this.accQuery());
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.data = d;
         this.fixedCats = d.fixed_categories || [];
         this.loadSonder();
         if (Array.isArray(d.accounts) && d.accounts.length) this.accounts = d.accounts;
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
       finally { this.loading = false; }
     },
     async saveFixedCats(list) {
       try {
         const r = await fetch('/api/finance/fixed-costs/categories', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ categories: list }) });
-        const d = await r.json(); if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        const d = await r.json(); if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.fixedCats = d.categories; await this.load();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
     toggleFixedCat(c, on) {
       const list = this.fixedCats.filter(x => x !== c); if (on) list.push(c);
@@ -560,11 +560,11 @@ function fixkosten() {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ categories: list }) });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.sonderCats = d.categories;
         // 🔴 Neu laden: ein Sondertopf ändert JEDE Zahl auf dieser Seite.
         await this.load();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
     },
     async resetFixedCats() {
       const r = await fetch('/api/finance/fixed-costs/categories'); const d = await r.json();
@@ -576,12 +576,12 @@ function fixkosten() {
         const r = await fetch('/api/finance/fixed-costs/override', { method: 'POST',
           headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key: i.uid, mode }) });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         const nm = this.dispName(i);
         this.flash(true, mode === 'in' ? `„${nm}“ {{ t('fixed.now_fixed') }}` :
                          mode === 'out' ? `„${nm}“ {{ t('fixed.now_out') }}` : `„${nm}“: {{ t('fixed.mark_cleared') }}`);
         await this.load();
-      } catch (e) { this.flash(false, e.message || String(e)); }
+      } catch (e) { this.flash(false, DS.errText(e)); }
       finally { this.busy = false; }
     },
     flash(ok, msg) { this.message = msg; this.messageOk = ok; setTimeout(() => { this.message = ''; }, 3500); },

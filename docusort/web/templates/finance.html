@@ -628,11 +628,11 @@ function accountList() {
         const r = await fetch('/api/finance/account/' + id, { method: 'DELETE' });
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + r.status));
+          throw new Error(d.detail || DS.httpText(r.status));
         }
         location.reload();
       } catch (e) {
-        alert(e.message || String(e));
+        alert(DS.errText(e));
       } finally { this.deleting = null; }
     },
     async _patch(id, body) {
@@ -644,7 +644,7 @@ function accountList() {
           body: JSON.stringify(body),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.saveOk = true;
         this.saveMsg = (T['finance.saved'] || 'Gespeichert.');
         // Balances / net worth change → refresh so the wealth card and
@@ -652,7 +652,7 @@ function accountList() {
         setTimeout(() => location.reload(), 500);
       } catch (e) {
         this.saveOk = false;
-        this.saveMsg = e.message || String(e);
+        this.saveMsg = DS.errText(e);
       }
     },
     setSavings(id, checked) { this._patch(id, { is_savings: !!checked }); },
@@ -691,13 +691,13 @@ function trackerSettings() {
           }),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.ok = true;
         this.msg = (T['finance.tracker.saved'] || 'Gespeichert. Lade neu…');
         setTimeout(() => location.reload(), 600);
       } catch (e) {
         this.ok = false;
-        this.msg = e.message || String(e);
+        this.msg = DS.errText(e);
       } finally { this.busy = false; }
     },
   };
@@ -720,14 +720,14 @@ function financeReset() {
           body: JSON.stringify({ confirm: true }),
         });
         const d = await r.json();
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.messageOk = true;
         this.message = (T['finance.maintenance.done']
           || '{n} rows deleted. Reloading.').replace('{n}', d.deleted || 0);
         setTimeout(() => location.reload(), 800);
       } catch (e) {
         this.messageOk = false;
-        this.message = e.message || String(e);
+        this.message = DS.errText(e);
       } finally { this.busy = false; }
     },
   };

@@ -526,6 +526,22 @@ function tr(key, vars) {
   if (vars) for (const k in vars) s = s.replaceAll('{' + k + '}', vars[k]);
   return s;
 }
+// Plain-language failures with a "what now" hint (shared by every view).
+DS.httpText = function (status) {
+  status = Number(status);
+  if (status === 401 || status === 403) return tr('common.err.auth');
+  if (status === 404) return tr('common.err.notfound');
+  if (status === 413) return tr('common.err.toolarge');
+  if (status >= 500) return tr('common.err.server', { code: status });
+  return tr('common.err.other', { code: status });
+};
+DS.errText = function (e) {
+  const m = (e && e.message) ? String(e.message) : String(e || '');
+  // fetch() rejects with a bare TypeError when the server cannot be reached
+  // ("Load failed" in WebKit, "Failed to fetch" in Chromium, ...).
+  if ((e && e.name === 'TypeError') || /load failed|failed to fetch|networkerror|network request failed/i.test(m)) return tr('common.err.network');
+  return m || tr('common.err.other', { code: '?' });
+};
 async function switchLang(code) {
   await fetch('/api/language/' + encodeURIComponent(code), { method: 'POST' });
   location.reload();

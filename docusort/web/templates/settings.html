@@ -1179,9 +1179,9 @@ function gelernteRegeln() {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ enabled: an }) });
         const d = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(d.detail || ('HTTP ' + res.status));
+        if (!res.ok) throw new Error(d.detail || DS.httpText(res.status));
         r.enabled = an ? 1 : 0;
-      } catch (e) { this.fehler = e.message || String(e); }
+      } catch (e) { this.fehler = DS.errText(e); }
     },
     async weg(id) {
       if (!confirm(tr('learn.rule_delete_confirm'))) return;
@@ -1189,11 +1189,11 @@ function gelernteRegeln() {
       try {
         const r = await fetch('/api/doc-rules/' + id, { method: 'DELETE' });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.regeln = this.regeln.filter((x) => x.id !== id);
         this.mitMerkmal = this.regeln.filter((x) => x.match_value).length;
         this.nurBeispiel = this.regeln.length - this.mitMerkmal;
-      } catch (e) { this.fehler = e.message || String(e); }
+      } catch (e) { this.fehler = DS.errText(e); }
     },
   };
 }
@@ -1289,7 +1289,7 @@ function settingsPage() {
         });
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + r.status));
+          throw new Error(d.detail || DS.httpText(r.status));
         }
         const d = await r.json();
         this.ai.ok = true;
@@ -1298,7 +1298,7 @@ function settingsPage() {
         this.ai.api_key = '';
       } catch (e) {
         this.ai.ok = false;
-        this.ai.message = e.message || String(e);
+        this.ai.message = DS.errText(e);
       } finally {
         this.ai.saving = false;
       }
@@ -1320,7 +1320,7 @@ function settingsPage() {
         }
       } catch (e) {
         this.ai.restartOk = false;
-        this.ai.restartMessage = e.message || String(e);
+        this.ai.restartMessage = DS.errText(e);
       } finally {
         // Keep "Restarting…" visible until the reload swaps the page —
         // unsetting now would briefly show "Restart service now" again
@@ -1377,7 +1377,7 @@ function notificationsSettings() {
           body: JSON.stringify({telegram_bot_token: this.form.telegram_bot_token || ''}),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) { this.chatHinweis = d.detail || ('HTTP ' + r.status); return; }
+        if (!r.ok) { this.chatHinweis = d.detail || DS.httpText(r.status); return; }
         this.gefundeneChats = d.chats || [];
         if (this.gefundeneChats.length === 1) {
           // Genau eine Antwort ist keine Auswahl — eintragen.
@@ -1391,7 +1391,7 @@ function notificationsSettings() {
           this.chatHinweis = tr('settings.notif.telegram.pick');
         }
       } catch (e) {
-        this.chatHinweis = e.message || String(e);
+        this.chatHinweis = DS.errText(e);
       } finally {
         this.suchend = false;
       }
@@ -1429,7 +1429,7 @@ function notificationsSettings() {
           body: JSON.stringify(body),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.ok = true;
         this.channels = d.channels_active || [];
         this.message = tr('settings.notif.saved',
@@ -1444,7 +1444,7 @@ function notificationsSettings() {
         this.form.webhook_token      = '';
       } catch (e) {
         this.ok = false;
-        this.message = e.message || String(e);
+        this.message = DS.errText(e);
       } finally { this.saving = false; }
     },
     async testNow() {
@@ -1452,7 +1452,7 @@ function notificationsSettings() {
       try {
         const r = await fetch('/api/notifications/test', {method: 'POST'});
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         // The send is synchronous now — d.channels are the ones that
         // actually accepted the message. Warn about any that didn't.
         const failed = (d.results || []).filter(x => !x.ok);
@@ -1467,7 +1467,7 @@ function notificationsSettings() {
         }
       } catch (e) {
         this.ok = false;
-        this.message = (tr('settings.notif.test_failed') + ': ') + (e.message || String(e));
+        this.message = (tr('settings.notif.test_failed') + ': ') + (DS.errText(e));
       } finally { this.testing = false; }
     },
   };
@@ -1522,7 +1522,7 @@ function localAI() {
           body: JSON.stringify({url: f.url, model: f.chosen}),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         // 🔴 "Saved" is not "works" — the server asked the model before
         // answering, and that verdict is what gets shown.
         this.ok = !!d.verified;
@@ -1531,7 +1531,7 @@ function localAI() {
           : tr('settings.local_ai.saved_not_working', {answer: d.answer || '?'});
       } catch (e) {
         this.ok = false;
-        this.message = e.message || String(e);
+        this.message = DS.errText(e);
       } finally {
         this.applying = false;
       }
@@ -1636,12 +1636,12 @@ function bridgeSettings() {
           this.testMessage = `OK · ${d.model || 'model'} · ${tin}→${tout} tok · ${dt}s`;
         } else {
           this.testOk = false;
-          this.testMessage = (d.detail || `HTTP ${r.status}`) + ` (${dt}s)`;
+          this.testMessage = (d.detail || DS.httpText(r.status)) + ` (${dt}s)`;
         }
         await this.refresh();
       } catch (e) {
         this.testOk = false;
-        this.testMessage = e.message || String(e);
+        this.testMessage = DS.errText(e);
       } finally {
         this.testing = false;
       }
@@ -1657,7 +1657,7 @@ function postwacheSettings() {
     async laden() {
       try {
         const r = await fetch('/api/postwache/pairing', { signal: dsAbortSignal() });
-        if (!r.ok) throw new Error('HTTP ' + r.status);
+        if (!r.ok) throw new ErrorDS.httpText(r.status);
         const d = await r.json();
         this.zeile = d.zeile || '';
       } catch (e) {
@@ -1723,10 +1723,10 @@ function tailscaleSettings() {
           //    die echte Meldung nicht hinter einem freundlichen Satz
           //    verschwinden.
           this.meldung = d.grund_key ? tr(d.grund_key)
-                                     : (d.grund || d.detail || ('HTTP ' + r.status));
+                                     : (d.grund || d.detail || DS.httpText(r.status));
           this.detail = d.grund_key ? (d.grund || '') : '';
         }
-      } catch (e) { this.meldung = e.message || String(e); }
+      } catch (e) { this.meldung = DS.errText(e); }
       this.arbeitet = false;
       await this.holen();
     },
@@ -1735,9 +1735,9 @@ function tailscaleSettings() {
       try {
         const r = await fetch('/api/tailscale/disconnect', { method: 'POST' });
         const d = await r.json().catch(() => ({}));
-        this.meldung = d.ok ? tr('settings.ts.gone') : (d.grund || 'HTTP ' + r.status);
+        this.meldung = d.ok ? tr('settings.ts.gone') : (d.grund || DS.httpText(r.status));
         this.ok = !!d.ok;
-      } catch (e) { this.meldung = e.message || String(e); }
+      } catch (e) { this.meldung = DS.errText(e); }
       this.arbeitet = false;
       await this.holen();
     },
@@ -1763,7 +1763,7 @@ function webSettings() {
         });
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + r.status));
+          throw new Error(d.detail || DS.httpText(r.status));
         }
         const d = await r.json();
         this.ok = true;
@@ -1771,7 +1771,7 @@ function webSettings() {
         this.restartHint = !!d.restart_required;
       } catch (e) {
         this.ok = false;
-        this.message = e.message || String(e);
+        this.message = DS.errText(e);
       } finally {
         this.saving = false;
       }
@@ -1804,13 +1804,13 @@ function financeSettings() {
         });
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + r.status));
+          throw new Error(d.detail || DS.httpText(r.status));
         }
         this.ok = true;
         this.message = T['settings.finance.saved'] || T['settings.web.saved'];
       } catch (e) {
         this.ok = false;
-        this.message = e.message || String(e);
+        this.message = DS.errText(e);
       } finally {
         this.saving = false;
       }
@@ -1857,7 +1857,7 @@ function syncSettings() {
         const r = await fetch('/api/fs/list?path=' + encodeURIComponent(path));
         const d = await r.json().catch(() => ({}));
         if (!r.ok) {
-          this.picker.error = d.detail || ('HTTP ' + r.status);
+          this.picker.error = d.detail || DS.httpText(r.status);
           return;
         }
         this.picker.path      = d.path;
@@ -1954,7 +1954,7 @@ function syncSettings() {
         }
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + r.status));
+          throw new Error(d.detail || DS.httpText(r.status));
         }
         this.ok = true;
         const tplKey = this.reconnectName
@@ -1964,7 +1964,7 @@ function syncSettings() {
         setTimeout(() => location.reload(), 800);
       } catch (e) {
         this.ok = false;
-        this.message = e.message || String(e);
+        this.message = DS.errText(e);
       } finally {
         this.adding = false;
       }
@@ -1982,7 +1982,7 @@ function syncSettings() {
       if (!confirm(T['settings.sync.confirm_delete'].replace('{name}', name))) return;
       const r = await fetch('/api/sync/remote/' + encodeURIComponent(name), { method: 'DELETE' });
       if (r.ok) location.reload();
-      else alert('HTTP ' + r.status);
+      else alertDS.httpText(r.status);
     },
 
     async saveTarget() {
@@ -2002,11 +2002,11 @@ function syncSettings() {
         });
         if (!r.ok) {
           const d = await r.json().catch(() => ({}));
-          throw new Error(d.detail || ('HTTP ' + r.status));
+          throw new Error(d.detail || DS.httpText(r.status));
         }
         alert(T['settings.sync.target_saved']);
       } catch (e) {
-        alert(e.message || String(e));
+        alert(DS.errText(e));
       } finally {
         this.savingTarget = false;
       }
@@ -2016,10 +2016,10 @@ function syncSettings() {
       try {
         const r = await fetch('/api/sync/run', { method: 'POST' });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         alert(T['settings.sync.started']);
       } catch (e) {
-        alert(e.message || String(e));
+        alert(DS.errText(e));
       }
     },
   };

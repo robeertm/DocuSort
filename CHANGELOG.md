@@ -7,6 +7,16 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.9] - 2026-11-30
+
+### Changed
+- Failures and empty states speak plain language with a "what now" hint in all
+  five languages: a server that cannot be reached, an ended session, a missing
+  item, a too-large file and server errors no longer show a raw `HTTP 500` or
+  the browser's `Load failed`; they use one shared helper in every view. The
+  empty texts for library search, bookings filter and receipt search now say
+  what to change.
+
 ## [1.9.8] - 2026-11-30
 
 ### Security

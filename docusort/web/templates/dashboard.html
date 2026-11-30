@@ -1782,11 +1782,11 @@ function dashboard() {
       this.doneDeadline = docId;
       try {
         const r = await fetch('/api/document/' + docId + '/deadline-done', { method: 'POST' });
-        if (!r.ok) throw new Error(await r.text() || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(await r.text() || DS.httpText(r.status));
         this.state.deadlines = (this.state.deadlines || []).filter(d => d.id !== docId);
         this.refresh();
       } catch (e) {
-        alert(e.message || String(e));
+        alert(DS.errText(e));
       } finally {
         this.doneDeadline = null;
       }
@@ -1799,14 +1799,14 @@ function dashboard() {
       this.matchMsg = '';
       try {
         const r = await fetch('/api/finance/match-deadlines', { method: 'POST' });
-        if (!r.ok) throw new Error(await r.text() || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(await r.text() || DS.httpText(r.status));
         const o = await r.json();
         this.matchMsg = (o.matched
           ? (T['dashboard.deadlines.match_done'] || '{n} settled').replace('{n}', o.matched)
           : (T['dashboard.deadlines.match_empty'] || 'No new payment found.'));
         await this.refresh();
       } catch (e) {
-        this.matchMsg = e.message || String(e);
+        this.matchMsg = DS.errText(e);
       } finally {
         this.matching = false;
       }
@@ -1829,13 +1829,13 @@ function dashboard() {
       try {
         await fetch('/api/finance/analyze-pause', { method: 'POST' });
         this.refresh();
-      } catch (e) { alert(e.message || String(e)); }
+      } catch (e) { alert(DS.errText(e)); }
     },
     async resumeBulk() {
       try {
         await fetch('/api/finance/analyze-resume', { method: 'POST' });
         this.refresh();
-      } catch (e) { alert(e.message || String(e)); }
+      } catch (e) { alert(DS.errText(e)); }
     },
     async retryDoc(docId) {
       this.busyDoc = docId;
@@ -1843,11 +1843,11 @@ function dashboard() {
         const r = await fetch('/api/document/' + docId + '/retry', { method: 'POST' });
         if (!r.ok) {
           const txt = await r.text();
-          throw new Error(txt || ('HTTP ' + r.status));
+          throw new Error(txt || DS.httpText(r.status));
         }
         await this.refresh();
       } catch (e) {
-        alert((T['common.error'] || 'Error') + ': ' + (e.message || String(e)));
+        alert((T['common.error'] || 'Error') + ': ' + (DS.errText(e)));
       } finally { this.busyDoc = null; }
     },
   };
@@ -1876,7 +1876,7 @@ function katVorschlaege() {
           body: JSON.stringify({ name: v.name, parent: v.parent || '' }),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.liste = this.liste.filter(
           (x) => !(x.name === v.name && (x.parent || '') === (v.parent || '')));
         this.ok = true;
@@ -1884,7 +1884,7 @@ function katVorschlaege() {
           ? (tr('cat.approved') || '').replace('{name}', v.name)
           : tr('cat.rejected');
       } catch (e) {
-        this.ok = false; this.meldung = e.message || String(e);
+        this.ok = false; this.meldung = DS.errText(e);
       } finally { this.busy = false; }
     },
   };
@@ -1952,14 +1952,14 @@ function absenderDoppelt() {
           body: JSON.stringify({ nach: g.vorschlag, von: andere }),
         });
         const d = await r.json().catch(() => ({}));
-        if (!r.ok) throw new Error(d.detail || ('HTTP ' + r.status));
+        if (!r.ok) throw new Error(d.detail || DS.httpText(r.status));
         this.gruppen = this.gruppen.filter((x) => x.vorschlag !== g.vorschlag);
         this.ok = (d.fehler || []).length === 0;
         this.meldung = tr('sender.merge_done')
           .replace('{n}', d.bewegt).replace('{name}', d.nach)
           + ((d.fehler || []).length ? ' — ' + d.fehler.length + ' ⚠' : '');
       } catch (e) {
-        this.ok = false; this.meldung = e.message || String(e);
+        this.ok = false; this.meldung = DS.errText(e);
       } finally { this.busy = false; }
     },
   };
