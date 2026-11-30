@@ -22,7 +22,7 @@ from the project pages and from PyPI.
 - `anyio` 4.16.0 - MIT
 - `certifi` 2026.11.20 - MPL-2.0 - <https://github.com/certifi/python-certifi>
 - `cffi` 2.1.1 - MIT-0
-- `charset-normalizer` 3.5.2 - MIT
+- `charset-normalizer` 3.5.3 - MIT
 - `click` 8.5.1 - BSD-3-Clause - <https://github.com/pallets/click/>
 - `cryptography` 50.0.2 - Apache-2.0 OR BSD-3-Clause - <https://github.com/pyca/cryptography>
 - `distro` 1.9.0 - Apache-2.0 - <https://github.com/python-distro/distro>
@@ -33,14 +33,14 @@ from the project pages and from PyPI.
 - `h11` 0.16.0 - MIT - <https://github.com/python-hyper/h11>
 - `httpcore` 1.0.9 - BSD-3-Clause - <https://www.encode.io/httpcore/>
 - `httptools` 0.9.0 - MIT - <https://github.com/MagicStack/httptools>
-- `httpx` 0.28.1 - BSD-3-Clause - <https://github.com/encode/httpx>
+- `httpx` 0.29.0 - BSD-3-Clause - <https://github.com/encode/httpx>
 - `idna` 3.20 - BSD-3-Clause - <https://github.com/kjd/idna>
 - `jinja2` 3.1.6 - BSD-3-Clause - <https://github.com/pallets/jinja/>
 - `jiter` 0.19.0 - MIT - <https://github.com/pydantic/jiter/>
 - `markupsafe` 3.0.4 - BSD-3-Clause - <https://github.com/pallets/markupsafe/>
 - `openai` 1.109.1 - Apache-2.0 - <https://github.com/openai/openai-python>
 - `opentelemetry-api` 1.45.2 - Apache-2.0 - <https://github.com/open-telemetry/opentelemetry-python/tree/main/opentelemetry-api>
-- `packaging` 26.3 - Apache-2.0 OR BSD-2-Clause - <https://github.com/pypa/packaging>
+- `packaging` 26.4 - Apache-2.0 OR BSD-2-Clause - <https://github.com/pypa/packaging>
 - `pillow` 13.0.0 - MIT-CMU - <https://python-pillow.org>
 - `pyasn1` 0.6.5 - BSD-2-Clause - <https://github.com/pyasn1/pyasn1>
 - `pyasn1-modules` 0.4.2 - BSD-2-Clause - <https://github.com/pyasn1/pyasn1-modules>
@@ -61,7 +61,7 @@ from the project pages and from PyPI.
 - `typing-extensions` 4.16.0 - PSF-2.0 - <https://github.com/python/typing_extensions>
 - `typing-inspection` 0.4.5 - MIT - <https://github.com/pydantic/typing-inspection>
 - `urllib3` 2.8.0 - MIT
-- `uvicorn` 0.54.0 - BSD-3-Clause - <https://uvicorn.dev/>
+- `uvicorn` 0.55.0 - BSD-3-Clause - <https://uvicorn.dev/>
 - `uvloop` 0.23.0 - MIT OR Apache-2.0
 - `watchdog` 6.0.0 - Apache-2.0 - <https://github.com/gorakhargosh/watchdog>
 - `watchfiles` 1.3.0 - MIT - <https://github.com/samuelcolvin/watchfiles>
@@ -294,7 +294,7 @@ documentation is licensed as follows:
 
 ---
 
-Used by: charset-normalizer 3.5.2
+Used by: charset-normalizer 3.5.3
 
 ```text
 MIT License
@@ -1227,7 +1227,7 @@ THE SOFTWARE.
 
 ---
 
-Used by: httpx 0.28.1
+Used by: httpx 0.29.0
 
 ```text
 Copyright © 2019, [Encode OSS Ltd](https://www.encode.io/).
@@ -1590,7 +1590,7 @@ Apache License
 
 ---
 
-Used by: packaging 26.3
+Used by: packaging 26.4
 
 ```text
 Apache License
@@ -1773,7 +1773,7 @@ Apache License
 
 ---
 
-Used by: packaging 26.3
+Used by: packaging 26.4
 
 ```text
 Copyright (c) Donald Stufft and individual contributors.
@@ -1803,7 +1803,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ---
 
-Used by: packaging 26.3
+Used by: packaging 26.4
 
 ```text
 This software is made available under the terms of *either* of the licenses
@@ -4816,7 +4816,7 @@ SOFTWARE.
 
 ---
 
-Used by: uvicorn 0.54.0
+Used by: uvicorn 0.55.0
 
 ```text
 Copyright © 2017-present, [Encode OSS Ltd](https://www.encode.io/).

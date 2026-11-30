@@ -9,6 +9,14 @@ along the way rather than every single step.
 
 ## [Unreleased]
 
+### Security
+- Dependency upkeep: the vulnerability audit of the locked packages is clean
+  (no findings at any severity). Four locked packages were raised to their
+  newest patch/minor release within the existing ranges (`httpx` 0.29.0,
+  `uvicorn` 0.55.0, `charset-normalizer` 3.5.3, `packaging` 26.4); the lock
+  was regenerated with exact versions and hashes, and the third-party notices
+  were regenerated to match.
+
 ### Fixed
 - WebKit still logged cancelled polling requests (`/api/activity`,
   `/api/dashboard`) as access-control errors when a link was followed while a
