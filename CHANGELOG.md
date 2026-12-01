@@ -10,6 +10,13 @@ along the way rather than every single step.
 ## [Unreleased]
 
 ### Added
+- Migration probe: synthetic library databases written by the last three minor
+  releases (1.7.2, 1.8.0, 1.9.0; regenerate with
+  `scripts/make_migration_fixtures.py`) are opened with the current code and
+  checked for document, sender and tag counts, both search indexes (word and
+  substring, rebuildable from scratch), learned rules (kept and still on), an
+  unchanged second start, and that the old release can still read the
+  migrated file. The test runs in the release gate.
 - The in-app updater now pre-checks the downloaded release (DocuSort source
   tree, version equals the tag, writable directory, free disk space) before
   changing anything, backs up the code it replaces (and `config/`) to
