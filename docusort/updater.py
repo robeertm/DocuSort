@@ -5,10 +5,15 @@ The updater is intentionally conservative:
 1. Ask the GitHub API for the latest release.
 2. Compare its tag to `docusort.__version__`.
 3. If newer, download the release tarball, extract to a tempdir.
-4. Atomically swap the code directories (preserving `.env`, `config/`,
+4. Pre-check the staged release (really a DocuSort tree, version matches the
+   tag, enough free disk space) BEFORE touching anything.
+5. Back up the code that is about to be replaced to `.update-backup/`.
+6. Atomically swap the code directories (preserving `.env`, `config/`,
    `docusort-data/`, logs and the virtualenv).
-5. Upgrade Python dependencies inside the existing venv.
-6. Return a payload the caller can use to trigger a restart.
+7. Upgrade Python dependencies inside the existing venv. If the swap or the
+   dependency step fails, the backup is restored (rollback) and the error is
+   raised; documents, database and settings are never touched.
+8. Return a payload the caller can use to trigger a restart.
 
 It does NOT restart the running process itself — on systemd the web handler
 invokes `sudo -n systemctl restart docusort` after success; on other platforms
@@ -232,6 +237,89 @@ def _atomic_swap(staged_root: Path, live_root: Path) -> None:
             shutil.copy2(src, dst)
 
 
+BACKUP_DIR = ".update-backup"
+
+
+class UpdatePrecheckError(RuntimeError):
+    """The downloaded release failed the pre-check; nothing was changed."""
+
+
+def _read_version(init_file: Path) -> str:
+    import re
+    m = re.search(r"__version__\s*=\s*['\"]([^'\"]+)['\"]",
+                  init_file.read_text(encoding="utf-8", errors="replace"))
+    return m.group(1) if m else ""
+
+
+def precheck(staged_root: Path, live_root: Path, tag: str) -> None:
+    """Refuse a release that cannot be a clean DocuSort update.
+
+    Runs before the first byte of the live tree is changed.
+    """
+    init = staged_root / "docusort" / "__init__.py"
+    if not init.is_file() or not (staged_root / "docusort" / "main.py").is_file():
+        raise UpdatePrecheckError("release is not a DocuSort source tree")
+    got = _read_version(init)
+    want = tag.lstrip("v")
+    if got != want:
+        raise UpdatePrecheckError(f"release says {got or '?'} but tag is {want}")
+    if not os.access(live_root, os.W_OK):
+        raise UpdatePrecheckError("install directory is not writable")
+    need = sum(f.stat().st_size for f in staged_root.rglob("*") if f.is_file()) * 3
+    if shutil.disk_usage(live_root).free < need:
+        raise UpdatePrecheckError("not enough free disk space for the update")
+
+
+def _backup_code(staged_root: Path, live_root: Path, version: str) -> Path:
+    """Copy what the swap will replace (plus config/) to .update-backup/<version>."""
+    dest = live_root / BACKUP_DIR / version
+    if dest.exists():
+        shutil.rmtree(dest)
+    dest.mkdir(parents=True)
+    names = [p.name for p in staged_root.iterdir() if p.name not in PRESERVE]
+    names.append("config")
+    manifest = {"version": version, "replaced": [], "added": []}
+    for name in names:
+        src = live_root / name
+        if not src.exists():
+            if name != "config":
+                manifest["added"].append(name)
+            continue
+        if src.is_dir():
+            shutil.copytree(src, dest / name, symlinks=True)
+        else:
+            shutil.copy2(src, dest / name)
+        manifest["replaced"].append(name)
+    (dest / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    # keep only the two newest backups
+    olds = sorted((d for d in (live_root / BACKUP_DIR).iterdir() if d.is_dir()),
+                  key=lambda d: d.stat().st_mtime, reverse=True)
+    for d in olds[2:]:
+        shutil.rmtree(d, ignore_errors=True)
+    return dest
+
+
+def rollback(backup: Path, live_root: Path) -> None:
+    """Put the backed-up code (and config/) back; remove files the update added."""
+    manifest = json.loads((backup / "manifest.json").read_text(encoding="utf-8"))
+    for name in manifest["replaced"]:
+        src, dst = backup / name, live_root / name
+        if src.is_dir():
+            if dst.exists():
+                shutil.rmtree(dst)
+            shutil.copytree(src, dst, symlinks=True)
+        else:
+            shutil.copy2(src, dst)
+    for name in manifest["added"]:
+        dst = live_root / name
+        if dst.is_dir():
+            shutil.rmtree(dst, ignore_errors=True)
+        elif dst.exists():
+            dst.unlink()
+    for stale in live_root.glob(".*.new"):
+        shutil.rmtree(stale, ignore_errors=True)
+
+
 def _pip_sync(live_root: Path) -> str:
     venv_pip = live_root / ".venv" / "bin" / "pip"
     if not venv_pip.exists():
@@ -286,10 +374,16 @@ def install_latest(force: bool = False, tag: str | None = None) -> dict[str, Any
         tarball = tmp / "release.tar.gz"
         _download_tarball(tag, tarball)
         staged = _extract_strip_root(tarball, tmp / "unpacked")
+        precheck(staged, live, tag)
+        backup = _backup_code(staged, live, __version__)
         logger.info("Swapping in %s -> %s", staged, live)
-        _atomic_swap(staged, live)
-
-    pip_status = _pip_sync(live)
+        try:
+            _atomic_swap(staged, live)
+            pip_status = _pip_sync(live)
+        except Exception as exc:
+            logger.error("Update failed (%s) — rolling back", exc)
+            rollback(backup, live)
+            raise RuntimeError(f"Update failed and was rolled back: {exc}") from exc
 
     return {
         "updated": True,
@@ -297,6 +391,7 @@ def install_latest(force: bool = False, tag: str | None = None) -> dict[str, Any
         "to": info["latest"],
         "tag": tag,
         "pip": pip_status,
+        "backup": str(backup),
         "restart_required": True,
     }
 

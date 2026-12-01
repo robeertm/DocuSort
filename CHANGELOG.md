@@ -7,6 +7,16 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [Unreleased]
+
+### Added
+- The in-app updater now pre-checks the downloaded release (DocuSort source
+  tree, version equals the tag, writable directory, free disk space) before
+  changing anything, backs up the code it replaces (and `config/`) to
+  `.update-backup/`, and rolls back automatically if the file swap or the
+  dependency step fails. Documents, database, settings and logs are never
+  touched; new tests prove each step with a dummy install and release.
+
 ## [1.9.9] - 2026-11-30
 
 ### Changed
