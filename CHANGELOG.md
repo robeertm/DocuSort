@@ -9,6 +9,8 @@ along the way rather than every single step.
 
 ## [Unreleased]
 
+## [1.9.10] - 2026-12-01
+
 ### Added
 - The in-app updater now pre-checks the downloaded release (DocuSort source
   tree, version equals the tag, writable directory, free disk space) before
