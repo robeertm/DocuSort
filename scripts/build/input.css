@@ -6,15 +6,16 @@
   /* Dark (default): ink = slate. */
   :root {
     --ink-50: 248 250 252; --ink-100: 241 245 249; --ink-200: 226 232 240; --ink-300: 203 213 225;
-    --ink-400: 148 163 184; --ink-500: 100 116 139; --ink-600: 71 85 105;   --ink-700: 51 65 85;
+    --ink-400: 148 163 184; --ink-500: 132 148 170; --ink-600: 71 85 105;   --ink-700: 51 65 85;
     --ink-800: 30 41 59;    --ink-900: 15 23 42;    --ink-950: 2 6 23;
     color-scheme: dark;
   }
   /* Light („Tagesansicht"): the palette is mirrored — what was deep ink
-     becomes paper, what was faint becomes strong. 500 stays the pivot. */
+     becomes paper, what was faint becomes strong. 500 is the faintest step that may carry text (>= 4.5:1 on paper and
+     on the card ground, both themes; measured by probe_kontrast_gemessen). */
   html[data-theme="light"] {
     --ink-50: 2 6 23;       --ink-100: 15 23 42;    --ink-200: 30 41 59;    --ink-300: 51 65 85;
-    --ink-400: 71 85 105;   --ink-500: 100 116 139; --ink-600: 148 163 184; --ink-700: 203 213 225;
+    --ink-400: 71 85 105;   --ink-500: 78 92 114;   --ink-600: 148 163 184; --ink-700: 203 213 225;
     --ink-800: 226 232 240; --ink-900: 241 245 249; --ink-950: 255 255 255;
     color-scheme: light;
   }
@@ -30,10 +31,17 @@
   .flt-input { @apply w-full h-10 rounded-xl bg-ink-900/60 border border-ink-700 px-3 text-sm text-ink-100 placeholder:text-ink-500; }
   .card { @apply rounded-2xl bg-ink-800/60 border border-ink-700/60 backdrop-blur; }
   .btn  { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition whitespace-nowrap; }
-  .btn-primary { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition whitespace-nowrap bg-emerald-500 text-white hover:bg-emerald-400 active:bg-emerald-600; }
+  .btn-primary { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition whitespace-nowrap bg-emerald-700 text-white hover:bg-emerald-800 active:bg-emerald-900; }
   .btn-secondary { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition whitespace-nowrap bg-ink-700 text-ink-100 hover:bg-ink-600 active:bg-ink-800; }
   .btn-ghost { @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition whitespace-nowrap text-ink-300 hover:bg-ink-700/50; }
   [x-cloak] { display: none !important; }
+
+  /* Keyboard focus: one visible ring everywhere, 2 px, >= 3:1 against both
+     grounds (emerald-400 on ink, emerald-700 on paper). Mouse clicks keep
+     their quiet look (:focus-visible only). Form fields keep their own
+     field ring and get the outline on top. */
+  :where(:focus-visible) { outline: 2px solid #34d399; outline-offset: 2px; }
+  html[data-theme="light"] :where(:focus-visible) { outline-color: #065f46; }
 
   /* ==========================================================
      NAVIGATION — ein Muster fuer Kopfzeile und Handy-Blatt.
@@ -98,20 +106,23 @@
   html[data-theme="light"] :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
     background-color: #ffffff; border-color: #cbd5e1; color: #0f172a;
   }
-  html[data-theme="light"] :is(input, select, textarea):focus { border-color: #10b981; outline: none; box-shadow: 0 0 0 3px rgb(16 185 129 / 0.15); }
+  html[data-theme="light"] :is(input, select, textarea):focus { border-color: #10b981; box-shadow: 0 0 0 3px rgb(16 185 129 / 0.15); }
   html[data-theme="light"] input::placeholder, html[data-theme="light"] textarea::placeholder { color: #94a3b8; }
   html[data-theme="light"] .btn-secondary { background-color: #e2e8f0; color: #0f172a; }
   html[data-theme="light"] .btn-secondary:hover { background-color: #cbd5e1; }
   html[data-theme="light"] .btn-ghost:hover { background-color: rgb(226 232 240 / 0.7); }
   /* Semantic pastel text (emerald-300 etc.) glows on ink, washes out on paper → the 700 sibling. */
-  html[data-theme="light"] :is(.text-emerald-100, .text-emerald-200, .text-emerald-300, .text-emerald-400) { color: #047857; }
+  html[data-theme="light"] :is(.text-emerald-100, .text-emerald-200, .text-emerald-300, .text-emerald-400) { color: #065f46; }
+  /* Filled green controls that carry the (flipped) text-ink-950: white on emerald-500 is 2.5:1, so on paper they use the deep green too. */
+  html[data-theme="light"] .bg-emerald-500.text-ink-950 { background-color: #047857; color: #ffffff; }
+  html[data-theme="light"] .bg-emerald-500.text-ink-950:hover { background-color: #065f46; }
   html[data-theme="light"] .text-emerald-500 { color: #059669; }
-  html[data-theme="light"] :is(.text-rose-100, .text-rose-200, .text-rose-300, .text-rose-400) { color: #be123c; }
-  html[data-theme="light"] :is(.text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400) { color: #b45309; }
-  html[data-theme="light"] :is(.text-indigo-200, .text-indigo-300, .text-indigo-400) { color: #4338ca; }
-  html[data-theme="light"] :is(.text-sky-200, .text-sky-300, .text-sky-400) { color: #0369a1; }
-  html[data-theme="light"] :is(.text-cyan-100, .text-cyan-200, .text-cyan-300, .text-cyan-400) { color: #0e7490; }
-  html[data-theme="light"] :is(.text-violet-200, .text-violet-300, .text-violet-400) { color: #6d28d9; }
+  html[data-theme="light"] :is(.text-rose-100, .text-rose-200, .text-rose-300, .text-rose-400) { color: #9f1239; }
+  html[data-theme="light"] :is(.text-amber-100, .text-amber-200, .text-amber-300, .text-amber-400) { color: #92400e; }
+  html[data-theme="light"] :is(.text-indigo-200, .text-indigo-300, .text-indigo-400) { color: #3730a3; }
+  html[data-theme="light"] :is(.text-sky-200, .text-sky-300, .text-sky-400) { color: #075985; }
+  html[data-theme="light"] :is(.text-cyan-100, .text-cyan-200, .text-cyan-300, .text-cyan-400) { color: #155e75; }
+  html[data-theme="light"] :is(.text-violet-200, .text-violet-300, .text-violet-400) { color: #5b21b6; }
   html[data-theme="light"] :is(.bg-emerald-500 .text-emerald-300, .bg-emerald-500.text-emerald-300, .bg-rose-500 .text-rose-300, .bg-rose-500.text-rose-300) { color: #ffffff; }
   /* 🔴 The rules above match a CLASS NAME. Tailwind writes a DIFFERENT name
      for every shape of the same colour, and those shapes fell straight
@@ -124,27 +135,27 @@
      So these match the SHAPE instead of the exact name: any class that
      carries the utility plus an opacity modifier, and any hover/group-hover
      variant while it is actually hovered. Dark mode is untouched. */
-  html[data-theme="light"] :is([class*="text-emerald-100/"], [class*="text-emerald-200/"], [class*="text-emerald-300/"], [class*="text-emerald-400/"]) { color: #047857; }
-  html[data-theme="light"] :is([class*="text-rose-100/"], [class*="text-rose-200/"], [class*="text-rose-300/"], [class*="text-rose-400/"]) { color: #be123c; }
-  html[data-theme="light"] :is([class*="text-amber-100/"], [class*="text-amber-200/"], [class*="text-amber-300/"], [class*="text-amber-400/"]) { color: #b45309; }
-  html[data-theme="light"] :is([class*="text-indigo-100/"], [class*="text-indigo-200/"], [class*="text-indigo-300/"], [class*="text-indigo-400/"]) { color: #4338ca; }
-  html[data-theme="light"] :is([class*="text-sky-100/"], [class*="text-sky-200/"], [class*="text-sky-300/"], [class*="text-sky-400/"]) { color: #0369a1; }
-  html[data-theme="light"] :is([class*="text-cyan-100/"], [class*="text-cyan-200/"], [class*="text-cyan-300/"], [class*="text-cyan-400/"]) { color: #0e7490; }
-  html[data-theme="light"] :is([class*="text-violet-100/"], [class*="text-violet-200/"], [class*="text-violet-300/"], [class*="text-violet-400/"]) { color: #6d28d9; }
-  html[data-theme="light"] :is([class*="hover:text-emerald-100"], [class*="hover:text-emerald-200"], [class*="hover:text-emerald-300"], [class*="hover:text-emerald-400"]):hover { color: #047857; }
-  html[data-theme="light"] :is([class*="hover:text-rose-100"], [class*="hover:text-rose-200"], [class*="hover:text-rose-300"], [class*="hover:text-rose-400"]):hover { color: #be123c; }
-  html[data-theme="light"] :is([class*="hover:text-amber-100"], [class*="hover:text-amber-200"], [class*="hover:text-amber-300"], [class*="hover:text-amber-400"]):hover { color: #b45309; }
-  html[data-theme="light"] :is([class*="hover:text-indigo-100"], [class*="hover:text-indigo-200"], [class*="hover:text-indigo-300"], [class*="hover:text-indigo-400"]):hover { color: #4338ca; }
-  html[data-theme="light"] :is([class*="hover:text-sky-100"], [class*="hover:text-sky-200"], [class*="hover:text-sky-300"], [class*="hover:text-sky-400"]):hover { color: #0369a1; }
-  html[data-theme="light"] :is([class*="hover:text-cyan-100"], [class*="hover:text-cyan-200"], [class*="hover:text-cyan-300"], [class*="hover:text-cyan-400"]):hover { color: #0e7490; }
-  html[data-theme="light"] :is([class*="hover:text-violet-100"], [class*="hover:text-violet-200"], [class*="hover:text-violet-300"], [class*="hover:text-violet-400"]):hover { color: #6d28d9; }
-  html[data-theme="light"] .group:hover :is([class*="group-hover:text-emerald-100"], [class*="group-hover:text-emerald-200"], [class*="group-hover:text-emerald-300"], [class*="group-hover:text-emerald-400"]) { color: #047857; }
-  html[data-theme="light"] .group:hover :is([class*="group-hover:text-rose-100"], [class*="group-hover:text-rose-200"], [class*="group-hover:text-rose-300"], [class*="group-hover:text-rose-400"]) { color: #be123c; }
-  html[data-theme="light"] .group:hover :is([class*="group-hover:text-amber-100"], [class*="group-hover:text-amber-200"], [class*="group-hover:text-amber-300"], [class*="group-hover:text-amber-400"]) { color: #b45309; }
-  html[data-theme="light"] .group:hover :is([class*="group-hover:text-indigo-100"], [class*="group-hover:text-indigo-200"], [class*="group-hover:text-indigo-300"], [class*="group-hover:text-indigo-400"]) { color: #4338ca; }
-  html[data-theme="light"] .group:hover :is([class*="group-hover:text-sky-100"], [class*="group-hover:text-sky-200"], [class*="group-hover:text-sky-300"], [class*="group-hover:text-sky-400"]) { color: #0369a1; }
-  html[data-theme="light"] .group:hover :is([class*="group-hover:text-cyan-100"], [class*="group-hover:text-cyan-200"], [class*="group-hover:text-cyan-300"], [class*="group-hover:text-cyan-400"]) { color: #0e7490; }
-  html[data-theme="light"] .group:hover :is([class*="group-hover:text-violet-100"], [class*="group-hover:text-violet-200"], [class*="group-hover:text-violet-300"], [class*="group-hover:text-violet-400"]) { color: #6d28d9; }
+  html[data-theme="light"] :is([class*="text-emerald-100/"], [class*="text-emerald-200/"], [class*="text-emerald-300/"], [class*="text-emerald-400/"]) { color: #065f46; }
+  html[data-theme="light"] :is([class*="text-rose-100/"], [class*="text-rose-200/"], [class*="text-rose-300/"], [class*="text-rose-400/"]) { color: #9f1239; }
+  html[data-theme="light"] :is([class*="text-amber-100/"], [class*="text-amber-200/"], [class*="text-amber-300/"], [class*="text-amber-400/"]) { color: #92400e; }
+  html[data-theme="light"] :is([class*="text-indigo-100/"], [class*="text-indigo-200/"], [class*="text-indigo-300/"], [class*="text-indigo-400/"]) { color: #3730a3; }
+  html[data-theme="light"] :is([class*="text-sky-100/"], [class*="text-sky-200/"], [class*="text-sky-300/"], [class*="text-sky-400/"]) { color: #075985; }
+  html[data-theme="light"] :is([class*="text-cyan-100/"], [class*="text-cyan-200/"], [class*="text-cyan-300/"], [class*="text-cyan-400/"]) { color: #155e75; }
+  html[data-theme="light"] :is([class*="text-violet-100/"], [class*="text-violet-200/"], [class*="text-violet-300/"], [class*="text-violet-400/"]) { color: #5b21b6; }
+  html[data-theme="light"] :is([class*="hover:text-emerald-100"], [class*="hover:text-emerald-200"], [class*="hover:text-emerald-300"], [class*="hover:text-emerald-400"]):hover { color: #065f46; }
+  html[data-theme="light"] :is([class*="hover:text-rose-100"], [class*="hover:text-rose-200"], [class*="hover:text-rose-300"], [class*="hover:text-rose-400"]):hover { color: #9f1239; }
+  html[data-theme="light"] :is([class*="hover:text-amber-100"], [class*="hover:text-amber-200"], [class*="hover:text-amber-300"], [class*="hover:text-amber-400"]):hover { color: #92400e; }
+  html[data-theme="light"] :is([class*="hover:text-indigo-100"], [class*="hover:text-indigo-200"], [class*="hover:text-indigo-300"], [class*="hover:text-indigo-400"]):hover { color: #3730a3; }
+  html[data-theme="light"] :is([class*="hover:text-sky-100"], [class*="hover:text-sky-200"], [class*="hover:text-sky-300"], [class*="hover:text-sky-400"]):hover { color: #075985; }
+  html[data-theme="light"] :is([class*="hover:text-cyan-100"], [class*="hover:text-cyan-200"], [class*="hover:text-cyan-300"], [class*="hover:text-cyan-400"]):hover { color: #155e75; }
+  html[data-theme="light"] :is([class*="hover:text-violet-100"], [class*="hover:text-violet-200"], [class*="hover:text-violet-300"], [class*="hover:text-violet-400"]):hover { color: #5b21b6; }
+  html[data-theme="light"] .group:hover :is([class*="group-hover:text-emerald-100"], [class*="group-hover:text-emerald-200"], [class*="group-hover:text-emerald-300"], [class*="group-hover:text-emerald-400"]) { color: #065f46; }
+  html[data-theme="light"] .group:hover :is([class*="group-hover:text-rose-100"], [class*="group-hover:text-rose-200"], [class*="group-hover:text-rose-300"], [class*="group-hover:text-rose-400"]) { color: #9f1239; }
+  html[data-theme="light"] .group:hover :is([class*="group-hover:text-amber-100"], [class*="group-hover:text-amber-200"], [class*="group-hover:text-amber-300"], [class*="group-hover:text-amber-400"]) { color: #92400e; }
+  html[data-theme="light"] .group:hover :is([class*="group-hover:text-indigo-100"], [class*="group-hover:text-indigo-200"], [class*="group-hover:text-indigo-300"], [class*="group-hover:text-indigo-400"]) { color: #3730a3; }
+  html[data-theme="light"] .group:hover :is([class*="group-hover:text-sky-100"], [class*="group-hover:text-sky-200"], [class*="group-hover:text-sky-300"], [class*="group-hover:text-sky-400"]) { color: #075985; }
+  html[data-theme="light"] .group:hover :is([class*="group-hover:text-cyan-100"], [class*="group-hover:text-cyan-200"], [class*="group-hover:text-cyan-300"], [class*="group-hover:text-cyan-400"]) { color: #155e75; }
+  html[data-theme="light"] .group:hover :is([class*="group-hover:text-violet-100"], [class*="group-hover:text-violet-200"], [class*="group-hover:text-violet-300"], [class*="group-hover:text-violet-400"]) { color: #5b21b6; }
   /* Translucent tints over white are far paler than over ink — one notch stronger. */
   html[data-theme="light"] .bg-emerald-500\/5  { background-color: rgb(16 185 129 / 0.10); }
   html[data-theme="light"] .bg-emerald-500\/10 { background-color: rgb(16 185 129 / 0.16); }

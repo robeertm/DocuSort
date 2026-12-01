@@ -500,7 +500,7 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
                               : 'bg-ink-900/40 text-ink-500 border-ink-700/60'">
             <span x-text="b.icon" :class="b.done ? '' : 'opacity-50 grayscale'"></span>
             <span x-text="b.label"></span>
-            <span class="text-[10px] opacity-70" x-show="b.note" x-text="b.note"></span>
+            <span class="text-[10px]" x-show="b.note" x-text="b.note"></span>
           </div>
         </template>
       </div>

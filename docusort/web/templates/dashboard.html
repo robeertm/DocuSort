@@ -518,7 +518,7 @@
            sich als Warnung. Die Frage „warum ist da ein gelber Punkt" ist die
            richtige Frage an so eine Anzeige. Jetzt ist es eine Ampel, und
            jede Farbe hat eine Bedeutung, die danebensteht. #}
-        <div class="flex items-center gap-2 text-xs" :class="modellDa ? '' : 'opacity-50'">
+        <div class="flex items-center gap-2 text-xs" :class="modellDa ? '' : 'text-ink-400'">
           <span class="h-2 w-2 rounded-full shrink-0" :class="ampelFarbe"></span>
           <span class="flex-1 truncate" x-text="modellText"></span>
           <span class="text-ink-400" x-text="ampelText"></span>
@@ -941,14 +941,14 @@
               :class="problemsTab === 'all'
                        ? 'bg-ink-700 border-ink-600 text-ink-100'
                        : 'border-ink-700 text-ink-400 hover:text-ink-200'">
-        {{ t('hub.problems.all') }} <span class="ml-1 text-ink-500" x-text="`(${(state.failed || []).length})`"></span>
+        {{ t('hub.problems.all') }} <span class="ml-1 text-ink-300" x-text="`(${(state.failed || []).length})`"></span>
       </button>
       <button @click="problemsTab = 'failed'"
               class="rounded-lg px-3 py-1.5 text-xs whitespace-nowrap border"
               :class="problemsTab === 'failed'
                        ? 'bg-rose-500/20 border-rose-500/40 text-rose-200'
                        : 'border-ink-700 text-ink-400 hover:text-ink-200'">
-        {{ t('hub.problems.failed') }} <span class="ml-1 text-ink-500"
+        {{ t('hub.problems.failed') }} <span class="ml-1 text-ink-300"
                               x-text="`(${countByStatus('failed')})`"></span>
       </button>
       <button @click="problemsTab = 'review'"
@@ -956,7 +956,7 @@
               :class="problemsTab === 'review'
                        ? 'bg-amber-500/20 border-amber-500/40 text-amber-200'
                        : 'border-ink-700 text-ink-400 hover:text-ink-200'">
-        {{ t('hub.problems.review') }} <span class="ml-1 text-ink-500"
+        {{ t('hub.problems.review') }} <span class="ml-1 text-ink-300"
                                    x-text="`(${countByStatus('review')})`"></span>
       </button>
       <button @click="problemsTab = 'pending_review'"
@@ -964,7 +964,7 @@
               :class="problemsTab === 'pending_review'
                        ? 'bg-sky-500/20 border-sky-500/40 text-sky-200'
                        : 'border-ink-700 text-ink-400 hover:text-ink-200'">
-        {{ t('hub.problems.pending') }} <span class="ml-1 text-ink-500"
+        {{ t('hub.problems.pending') }} <span class="ml-1 text-ink-300"
                                    x-text="`(${countByStatus('pending_review')})`"></span>
       </button>
     </div>
