@@ -7,7 +7,7 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
-## [Unreleased]
+## [1.9.12] - 2026-12-01
 
 ### Fixed
 - Library and search stay fast with a large stock (measured with 5 000 documents in WebKit at 390 px on a throttled connection, median of 5): the list loads in 60-card pages with a "Show more" button instead of 500 cards at once (first load 41 s to 14 s, 1.39 MB to 57 KB on the wire), the search finds its hits in two steps so the excerpt is only computed for the shown page (search 76 s to 15 s, 1.38 MB to 6 KB), list rows no longer read the full text columns, and the library page and static files are sent compressed. Results and order are unchanged; every document stays reachable. New `scripts/bench_library.py` reproduces the table.
