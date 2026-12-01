@@ -2084,8 +2084,14 @@ class Database:
         limit: int = 200,
         offset: int = 0,
         such_bericht: dict[str, Any] | None = None,
+        light: bool = False,
     ) -> list[dict[str, Any]]:
-        """`such_bericht` ist ein Ausgabefach: wird ein Woerterbuch
+        """`light=True` laesst die schweren Textspalten (`extracted_text`,
+        `reasoning`) weg: die Bibliotheksliste zeigt sie nie, und bei 5 000
+        Dokumenten waren sie der groesste Teil dessen, was SQLite je Seite
+        von der Platte lesen musste.
+
+        `such_bericht` ist ein Ausgabefach: wird ein Woerterbuch
         hineingegeben, steht danach darin, WELCHE Stufe der Suchleiter
         geantwortet hat (`stufe`) und mit welchem Ausdruck (`ausdruck`).
 
@@ -2162,9 +2168,13 @@ class Database:
                 # aus wie jeder andere Treffer, und niemand merkt, dass im
                 # INHALT gesucht wurde. Die Spalte -1 waehlt diejenige, in der
                 # der Treffer am besten passt.
+                # 🔴 snippet() in derselben Abfrage wie ORDER BY rechnet SQLite
+                # fuer JEDEN Treffer, bevor sortiert wird — bei 5 000 Treffern
+                # war das die ganze Wartezeit. Darum zwei Schritte: erst nur die
+                # Ids der Seite (sortiert, begrenzt), dann die Fundstelle nur
+                # fuer diese Zeilen.
                 sql = (
-                    f"SELECT d.*, snippet({tabelle}, -1, '\u2039', '\u203a', '…', 12) AS fundstelle "
-                    "FROM documents d "
+                    "SELECT d.id FROM documents d "
                     f"JOIN {tabelle} f ON f.rowid = d.id "
                     f"WHERE {tabelle} MATCH ? AND {trash_clause}"
                 )
@@ -2179,8 +2189,23 @@ class Database:
                 sql += " " + self._order_clause(sortierung, sort_dir, fts=True)
                 sql += " LIMIT ? OFFSET ?"
                 versuch += [limit, offset]
+                spalten = self._doc_cols(light, 'd.')   # nimmt selbst die Sperre
                 with self._lock:
-                    rows = self._conn.execute(sql, versuch).fetchall()
+                    ids = [r[0] for r in self._conn.execute(sql, versuch).fetchall()]
+                    rows = []
+                    if ids:
+                        marks = ",".join("?" * len(ids))
+                        # 🔑 Die Fundstelle mitliefern (Spalte -1 = die, in der
+                        # der Treffer am besten passt).
+                        voll = self._conn.execute(
+                            f"SELECT {spalten}, "
+                            f"snippet({tabelle}, -1, '\u2039', '\u203a', '…', 12) AS fundstelle "
+                            f"FROM documents d JOIN {tabelle} f ON f.rowid = d.id "
+                            f"WHERE {tabelle} MATCH ? AND d.id IN ({marks})",
+                            [ausdruck, *ids],
+                        ).fetchall()
+                        nach_id = {r["id"]: r for r in voll}
+                        rows = [nach_id[i] for i in ids if i in nach_id]
                 if rows:
                     benutzt = (name, tabelle, ausdruck)
                     break
@@ -2197,7 +2222,7 @@ class Database:
             where_sql = " WHERE " + " AND ".join(where)
             order_sql = self._order_clause(order_by, sort_dir, fts=False)
             sql = (
-                "SELECT * FROM documents" + where_sql
+                f"SELECT {self._doc_cols(light, '')} FROM documents" + where_sql
                 + f" {order_sql} LIMIT ? OFFSET ?"
             )
             params += [limit, offset]
@@ -2205,6 +2230,17 @@ class Database:
         with self._lock:
             rows = self._conn.execute(sql, params).fetchall()
         return [dict(r) for r in rows]
+
+    def _doc_cols(self, light: bool, prefix: str) -> str:
+        if not light:
+            return f"{prefix}*"
+        cols = getattr(self, "_light_cols", None)
+        if cols is None:
+            with self._lock:
+                info = self._conn.execute("PRAGMA table_info(documents)").fetchall()
+            cols = [r["name"] for r in info if r["name"] not in ("extracted_text", "reasoning")]
+            self._light_cols = cols
+        return ", ".join(f"{prefix}{c}" for c in cols)
 
     def all_tags(self, trash: bool = False) -> list[tuple[str, int]]:
         """Return distinct tags with their occurrence count (excl. trash)."""

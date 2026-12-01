@@ -1735,5 +1735,6 @@
   "upload.view": "Ansehen →",
   "learn.rule_disable": "Abschalten",
   "learn.rule_enable": "Einschalten",
-  "learn.rule_off": "Diese gelernte Zuordnung ist abgeschaltet: sie entscheidet nichts mehr."
+  "learn.rule_off": "Diese gelernte Zuordnung ist abgeschaltet: sie entscheidet nichts mehr.",
+  "library.load_more": "Mehr anzeigen"
 }

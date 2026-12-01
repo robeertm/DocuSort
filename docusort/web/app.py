@@ -531,6 +531,26 @@ def create_app(
 
     app.mount("/static", StaticFiles(directory=str(static_dir)), name="static")
 
+    # Compression for the library page (1.4 MB of HTML at 5 000 documents
+    # before paging, still ~350 KB per page) and the static assets. Only
+    # these: ZIP exports and PDF previews are already compressed or served
+    # with byte ranges, and gzip would break both.
+    from starlette.middleware.gzip import GZipMiddleware
+
+    class _GzipNurFuerSeiten:
+        def __init__(self, inner):
+            self._plain = inner
+            self._gz = GZipMiddleware(inner, minimum_size=1024)
+
+        async def __call__(self, scope, receive, send):
+            pfad = scope.get("path", "") if scope["type"] == "http" else ""
+            if pfad == "/library" or pfad.startswith("/static/"):
+                await self._gz(scope, receive, send)
+            else:
+                await self._plain(scope, receive, send)
+
+    app.add_middleware(_GzipNurFuerSeiten)
+
     # ---------- Die Postwache-Kopplung (0.64.0) ----------
     # 🔑 Bei jedem Start: das Konto anlegen oder nachziehen, damit die
     #    Postwache sich anmelden kann, ohne dass jemand etwas eintraegt. Wenn
@@ -1280,6 +1300,8 @@ def create_app(
         slice_["trash"] = "1" if roh.get("trash") else None
         return slice_, aus_url
 
+    _LIBRARY_PAGE = 60
+
     @app.get("/library", response_class=HTMLResponse)
     def library(
         request: Request,
@@ -1297,6 +1319,8 @@ def create_app(
         scan_to: str | None = Query(None),
         trash: bool = Query(False),
         partial: bool = Query(False),
+        more: bool = Query(False),
+        offset: int = Query(0, ge=0),
     ):
         # The trash lives at /library?trash=1 — a query parameter, which
         # the path allowlist in auth.py cannot express. Deleted documents
@@ -1322,15 +1346,24 @@ def create_app(
             order_by=sort_key, sort_dir=sort_dir,
             doc_from=doc_from or None, doc_to=doc_to or None,
             scan_from=scan_from or None, scan_to=scan_to or None,
-            limit=500, such_bericht=such_bericht,
+            limit=_LIBRARY_PAGE + 1, offset=offset, such_bericht=such_bericht,
+            light=True,
         )
+        # One row more than a page tells us whether another page exists
+        # without a second COUNT query over the whole stock.
+        mehr_ab = offset + _LIBRARY_PAGE if len(docs) > _LIBRARY_PAGE else None
+        docs = docs[:_LIBRARY_PAGE]
         for d in docs:
             _decode_tags(d)
             _fundstelle_auszeichnen(d)
-        years = db.distinct_years()
-        tree = db.tree()
-        tags = db.all_tags(trash=trash)
-        tpl = "_card_grid.html" if partial else "library.html"
+        if more:
+            # Follow-up page: cards + the next marker only, no sidebar data.
+            years, tree, tags = [], {}, []
+        else:
+            years = db.distinct_years()
+            tree = db.tree()
+            tags = db.all_tags(trash=trash)
+        tpl = "_cards.html" if more else ("_card_grid.html" if partial else "library.html")
         filter_ctx = {"category": category, "subcategory": subcategory,
                       "tag": tag, "status": status, "year": year, "q": q,
                       "sort": sort_key, "dir": sort_dir,
@@ -1358,7 +1391,7 @@ def create_app(
         # slice string the cards carry, so the URL you can bookmark, the
         # list the arrow keys walk and the place the back link returns to
         # are one and the same thing.
-        kopf = {"HX-Push-Url": f"/library{qs}"} if partial else None
+        kopf = {"HX-Push-Url": f"/library{qs}"} if partial and not more else None
         return templates.TemplateResponse(
             request, tpl,
             {**base_ctx(request), "docs": docs, "years": years, "tree": tree,
@@ -1371,6 +1404,7 @@ def create_app(
              # The cards hand this straight to /document/<id> so the detail
              # page knows which slice the visitor came from.
              "slice_qs": qs,
+             "mehr_ab": mehr_ab,
              # The breadcrumb's ✕ removes ONE filter and keeps everything
              # else. Spelled out by hand in the template it kept only the
              # three filters that existed when it was written, so dropping

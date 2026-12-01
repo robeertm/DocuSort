@@ -1735,5 +1735,6 @@
   "upload.view": "Ver →",
   "learn.rule_disable": "Desactivar",
   "learn.rule_enable": "Activar",
-  "learn.rule_off": "Esta regla aprendida está desactivada: ya no decide nada."
+  "learn.rule_off": "Esta regla aprendida está desactivada: ya no decide nada.",
+  "library.load_more": "Mostrar más"
 }

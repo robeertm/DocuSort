@@ -1735,5 +1735,6 @@
   "upload.view": "View →",
   "learn.rule_disable": "Switch off",
   "learn.rule_enable": "Switch on",
-  "learn.rule_off": "This learned rule is switched off: it no longer decides anything."
+  "learn.rule_off": "This learned rule is switched off: it no longer decides anything.",
+  "library.load_more": "Show more"
 }
