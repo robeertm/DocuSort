@@ -93,7 +93,7 @@
       </div>
       <div class="grid grid-cols-2 md:grid-cols-12 gap-x-3 gap-y-3 items-end">
         <label class="col-span-2 md:col-span-5 block">
-          <span class="flt-label">{{ t('tx.search_label') }} <span class="text-ink-500/60 normal-case tracking-normal ml-1">{{ t('tx.search_sub') }}</span></span>
+          <span class="flt-label">{{ t('tx.search_label') }} <span class="text-ink-500 normal-case tracking-normal ml-1">{{ t('tx.search_sub') }}</span></span>
           <!-- Wildcard substring match against counterparty + purpose. -->
           <input type="search" x-model="filter.q" @input.debounce.300ms="reload()" placeholder="rossmann, dm, amazon …" class="flt-input">
         </label>
@@ -211,7 +211,7 @@
       <div class="mt-1 text-xl sm:text-2xl font-semibold tabular-nums leading-tight" x-text="agg.count.toLocaleString(DS_LOCALE)"></div>
       <div class="text-[11px] text-ink-500 mt-0.5" x-text="agg.first_date ? (agg.first_date + ' … ' + agg.last_date) : '—'"></div>
     </div>
-    <div class="card p-4" :class="agg.transfer_count > 0 ? '' : 'opacity-60'"
+    <div class="card p-4" :class="agg.transfer_count > 0 ? '' : 'border-dashed'"
          title="{{ t('tx.transfers_hint') }}">
       <div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tx.transfers') }}</div>
       <div class="mt-1 text-2xl font-semibold tabular-nums text-sky-300" x-text="(agg.transfer_count || 0).toLocaleString(DS_LOCALE)"></div>
@@ -220,7 +220,7 @@
     </div>
     {# 🔑 Wie die Umbuchungs-Kachel daneben: nicht gezählt, aber BENANNT.
        Eine Zahl, die spurlos verschwindet, sieht aus wie ein Fehler. #}
-    <div class="card p-4" :class="agg.special_count > 0 ? '' : 'opacity-60'"
+    <div class="card p-4" :class="agg.special_count > 0 ? '' : 'border-dashed'"
          title="{{ t('tx.special_hint') }}">
       <div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tx.special') }}</div>
       <div class="mt-1 text-2xl font-semibold tabular-nums text-amber-300"
@@ -236,7 +236,7 @@
       <div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tx.expense_col') }}</div>
       <div class="mt-1 text-2xl font-semibold text-rose-300 tabular-nums" x-text="fmtEur(agg.sum_out)"></div>
     </div>
-    <div class="card p-4" :class="agg.saved ? '' : 'opacity-60'"
+    <div class="card p-4" :class="agg.saved ? '' : 'border-dashed'"
          title="{{ t('tx.saving_hint') }}">
       <div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tx.saved_col') }}</div>
       <div class="mt-1 text-2xl font-semibold text-violet-200 tabular-nums" x-text="fmtEur(agg.saved || 0)"></div>

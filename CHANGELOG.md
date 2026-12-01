@@ -7,6 +7,27 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.11] - 2026-12-01
+
+### Fixed
+
+- 🎨 **Contrast measured in the real browser, light and dark (WCAG AA).** Every
+  visible piece of text on every page was measured against the ground it really
+  stands on (237 shapes below 4.5:1 before, none after). Fixed through the
+  design variables, not per page: the faintest text step (`ink-500`) is now
+  4.5:1 or better on paper and on the card ground in both themes; the filled
+  green buttons use the deep green (white text was 2.5:1); the pastel chips on
+  paper use one step darker text. The empty-state cards, the idle model row and
+  the achievement note no longer dim their text with opacity.
+- ⌨️ **Visible keyboard focus everywhere.** One 2 px ring (3:1 or better on
+  both grounds) for every focusable element; mouse clicks keep the quiet look.
+
+### Added
+
+- 🧪 **`probe_kontrast_gemessen.py`** in the private test suite: computes the
+  contrast of every visible text node in Chromium (light and dark, 390 and
+  1512 px) and walks the Tab order to check that the focus ring is visible.
+
 ## [1.9.10] - 2026-12-01
 
 ### Added
