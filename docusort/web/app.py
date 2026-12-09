@@ -29,7 +29,7 @@ from ..config import AppSettings, get_api_key, is_configured, load_secrets
 from ..db import Database, MODEL_PRICING, LIBRARY_SORT_DEFAULT, LIBRARY_DIR_DEFAULT
 from ..kategorien import ist as _kat_ist, name_fuer as _kat_name
 from ..i18n import (
-    LANGUAGE_NAMES, SUPPORTED, all_translations_for_js, category_label, detect_language, setze_anfrage_sprache,
+    LANGUAGE_NAMES, SUPPORTED, all_translations_for_js, anfrage_sprache, category_label, detect_language, setze_anfrage_sprache,
     subcategory_label, translate, uebersetze_jetzt,
 )
 from ..providers import PROVIDERS
@@ -489,6 +489,30 @@ def create_app(
         code = getattr(exc, "code", None)
         if code:
             body["code"] = code
+        # A person who types or follows an address to something that is not
+        # there reads a sentence and gets a way back, not raw JSON. Only a
+        # page navigation qualifies (GET, Accept names text/html, no htmx);
+        # fetch() and the API keep the JSON answer.
+        if (request.method == "GET" and "text/html" in request.headers.get("accept", "")
+                and not request.headers.get("hx-request")
+                and not request.url.path.startswith("/api/")
+                and exc.status_code in (403, 404)):
+            import html as _html
+            lang = anfrage_sprache()
+            page = (
+                '<!doctype html><html lang="%s"><head><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width, initial-scale=1">'
+                '<title>DocuSort</title><style>'
+                'body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;'
+                'font:16px/1.5 system-ui,sans-serif;background:#f4f6f8;color:#1b2430}'
+                'main{max-width:28rem;margin:1rem;padding:1.5rem;border-radius:1rem;background:#fff;'
+                'box-shadow:0 1px 4px rgba(0,0,0,.12)}a{display:inline-flex;align-items:center;min-height:44px;'
+                'padding:0 1.25rem;border-radius:.75rem;background:#075e45;color:#fff;text-decoration:none}'
+                '@media(prefers-color-scheme:dark){body{background:#0b1220;color:#e6edf5}'
+                'main{background:#141c2b}a{background:#10b981;color:#052e22}}'
+                '</style></head><body><main><p>%s</p><a href="/library">%s</a></main></body></html>'
+            ) % (_html.escape(lang), _html.escape(str(exc.detail)), _html.escape(translate("nav.library", lang)))
+            return HTMLResponse(page, status_code=exc.status_code)
         return JSONResponse(body, status_code=exc.status_code,
                             headers=getattr(exc, "headers", None))
     # 🔑 Einrichtungs-Zettel ueberleben jetzt einen Neustart — seit die Updates

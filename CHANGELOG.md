@@ -7,6 +7,11 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.13] - 2026-12-09
+
+### Fixed
+- A missing document (or a forbidden page) opened as a page now shows a short sentence in the user's language and a button back to the library instead of raw JSON. Requests from scripts, htmx and the API still get the JSON answer with its error code.
+
 ## [1.9.12] - 2026-12-01
 
 ### Fixed
