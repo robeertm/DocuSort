@@ -960,7 +960,7 @@
   "library.search.found_in": "Trovato nel testo",
   "library.search.hint_locker": "Nessun documento contiene tutte le parole: ecco i più vicini, il migliore per primo.",
   "library.search.hint_teilwort": "Nessuna corrispondenza esatta: ecco i documenti che contengono le tue parole in un punto qualsiasi del testo.",
-  "library.search_placeholder": "Cerca: mittente, oggetto, testo completo…",
+  "library.search_placeholder": "Mittente, oggetto, testo completo…",
   "library.select": "Seleziona",
   "library.selected_count": "{n} selezionati",
   "library.sort_asc": "Crescente",

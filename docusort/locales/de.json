@@ -960,7 +960,7 @@
   "library.search.found_in": "Fundstelle im Text",
   "library.search.hint_locker": "Kein Dokument enthält alle Wörter — gezeigt werden die nächstbesten, das passendste zuerst.",
   "library.search.hint_teilwort": "Kein genauer Treffer — gezeigt werden Dokumente, in denen deine Wörter irgendwo im Text vorkommen.",
-  "library.search_placeholder": "Suche: Absender, Betreff, Volltext …",
+  "library.search_placeholder": "Absender, Betreff, Volltext …",
   "library.select": "Auswählen",
   "library.selected_count": "{n} ausgewählt",
   "library.sort_asc": "Aufsteigend",

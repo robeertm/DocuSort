@@ -960,7 +960,7 @@
   "library.search.found_in": "Found in the text",
   "library.search.hint_locker": "No document contains all your words — showing the closest matches, the best one first.",
   "library.search.hint_teilwort": "No exact match — showing documents that contain your words anywhere in the text.",
-  "library.search_placeholder": "Search: sender, subject, full text …",
+  "library.search_placeholder": "Sender, subject, full text …",
   "library.select": "Select",
   "library.selected_count": "{n} selected",
   "library.sort_asc": "Ascending",

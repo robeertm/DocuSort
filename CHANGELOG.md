@@ -7,6 +7,11 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.14] - 2026-12-12
+
+### Fixed
+- The library search hint no longer gets cut off at phone width in French, Spanish and Italian; all five languages use the same shorter wording ("sender, subject, full text").
+
 ## [1.9.13] - 2026-12-09
 
 ### Fixed

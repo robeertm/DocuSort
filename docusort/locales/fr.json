@@ -960,7 +960,7 @@
   "library.search.found_in": "Trouvé dans le texte",
   "library.search.hint_locker": "Aucun document ne contient tous vos mots — voici les plus proches, le meilleur en premier.",
   "library.search.hint_teilwort": "Aucune correspondance exacte — voici les documents qui contiennent vos mots n'importe où dans le texte.",
-  "library.search_placeholder": "Recherche : expéditeur, objet, texte intégral…",
+  "library.search_placeholder": "Expéditeur, objet, texte intégral…",
   "library.select": "Sélectionner",
   "library.selected_count": "{n} sélectionnés",
   "library.sort_asc": "Croissant",
