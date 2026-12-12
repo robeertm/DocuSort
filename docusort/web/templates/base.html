@@ -66,6 +66,9 @@
     .fill-grid > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
     .fill-grid > :last-child:nth-child(3n+2) { grid-column: span 2; }
   }
+  /* "More" sheet: the language buttons share one row at equal width (>= 44 px tall). */
+  .lang-row { display: flex; gap: 0.5rem; }
+  .lang-row > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 0; justify-content: center; }
   /* Selection box of a library card: 12 px from the edge so its enlarged touch area stays inside the card. */
   .card-select { right: 0.75rem; }
 
@@ -708,10 +711,10 @@ function updateBanner() {
 
       <div class="border-t border-ink-700/60 mt-1 pt-2">
         <div class="sheet-head">{{ t('nav.appearance') }}</div>
-        <div class="px-4 pb-2 flex flex-wrap gap-2">
+        <div class="px-4 pb-2 flex flex-col gap-2">
           {# Der Knopf nennt das ZIEL, nicht beide Möglichkeiten —
              „Hell / Dunkel" sagt niemandem, was ein Tipp bewirkt. #}
-          <button type="button" class="btn-secondary text-sm"
+          <button type="button" class="btn-secondary text-sm w-full min-h-[44px]"
                   x-data="{ theme: document.documentElement.dataset.theme || 'dark' }"
                   @click="const d = document.documentElement;
                                  const next = d.dataset.theme === 'light' ? 'dark' : 'light';
@@ -722,12 +725,15 @@ function updateBanner() {
             <span x-text="theme === 'light' ? '🌙' : '☀️'"></span>
             <span x-text="theme === 'light' ? tr('nav.theme_dark') : tr('nav.theme_light')"></span>
           </button>
+          {# Sprachknöpfe: eine Zeile, gleiche Breite, bündig mit der Liste (.lang-row in diesem Kopf). #}
+          <div class="lang-row" role="group" aria-label="{{ t('nav.appearance') }}">
           {% for code, name in supported_langs %}
             <button type="button" @click="switchLang('{{ code }}')"
                     class="btn-secondary text-sm {% if code == lang %}!bg-emerald-500/20 !text-emerald-200{% endif %}">
               {{ code | upper }}
             </button>
           {% endfor %}
+          </div>
         </div>
         <a href="/logout" class="sheet-row text-rose-300"><span class="w-6 text-center">⏻</span>{{ t('auth.logout') }}</a>
       </div>

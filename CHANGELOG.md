@@ -7,6 +7,11 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.15] - 2026-12-12
+
+### Fixed
+- The "More" sheet on phones: dark-mode button on its own row, the five language buttons share one row at equal width (44 px touch height) instead of leaving one orphaned.
+
 ## [1.9.14] - 2026-12-12
 
 ### Fixed
