@@ -211,7 +211,8 @@ def lage(db, *, monate: int = 12, account_ids: list[int] | None = None,
     }
 
     # ------------------------------------------------------- Vertraege je Kategorie
-    fix = db.finance_fixed_costs(months_back=max(12, monate * 2), account_ids=account_ids)
+    fix = db.finance_fixed_costs(months_back=max(12, monate * 2), account_ids=account_ids,
+                                today=heute)
     fix_je_kat: dict[str, float] = {}        # nur ECHTE Vertraege
     gewohnheit_je_kat: dict[str, float] = {}  # regelmaessig, aber frei
     posten_je_kat: dict[str, list[dict[str, Any]]] = {}

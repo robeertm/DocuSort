@@ -4587,7 +4587,8 @@ class Database:
         ]
 
     def finance_fixed_costs(self, *, months_back: int = 24, min_hits: int = 2,
-                            account_ids: list[int] | None = None) -> dict[str, Any]:
+                            account_ids: list[int] | None = None,
+                            today: Any = None) -> dict[str, Any]:
         """Fixkostenrechner: recurring outgoing bookings per counterparty,
         their rhythm (monatlich / vierteljährlich / halbjährlich / jährlich),
         and what that means per month and per year.
@@ -4620,7 +4621,8 @@ class Database:
         #    Schloss holen.
         sonder_cats = self.finance_special_categories()
         s_sql, s_par = self.sonder_sql(sonder_cats)
-        since = (_d.today() - timedelta(days=30 * months_back)).isoformat()
+        today = today or _d.today()   # injectable so a caller with a fixed day gets one consistent clock
+        since = (today - timedelta(days=30 * months_back)).isoformat()
         acc_sql = ""
         acc_args: tuple[Any, ...] = ()
         if account_ids:
@@ -4668,7 +4670,6 @@ class Database:
                 members = [x for x in g if lo - 0.005 <= -float(x["amount"]) <= hi + 0.005]
                 if members:
                     cluster_groups.append((k, ci, len(bounds), members))
-        today = _d.today()
         for k, ci, ncl, g in cluster_groups:
             uid = f"{k}#{ci}"
             forced = overrides.get(uid, overrides.get(k))

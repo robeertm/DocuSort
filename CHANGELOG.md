@@ -7,6 +7,11 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.14] - 2026-12-12
+
+### Fixed
+- The budget planner's contract detection now follows the day it is asked about: a report computed for a fixed day no longer drops its recurring contracts (rent, insurance) once the real date has moved months past that day. Normal use is unchanged (the day defaults to today).
+
 ## [1.9.13] - 2026-12-09
 
 ### Fixed
