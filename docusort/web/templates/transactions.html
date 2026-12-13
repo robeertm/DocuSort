@@ -52,7 +52,7 @@
             <option value="">{{ t('tx.pick_salary_month') }}</option>
             <template x-for="p in periods" :key="p.start">
               <option :value="p.start + '|' + p.end"
-                      x-text="p.label + (p.is_current ? (' · ' + tr('tx.running')) : '') + (p.salary ? (' · ' + tr('tx.salary') + ' ') + Math.round(p.salary) + ' €' : '')"></option>
+                      x-text="p.label + (p.is_current ? (' · ' + tr('tx.running')) : '') + (p.salary ? (' · ' + tr('tx.salary') + ' ') + DS.geld(p.salary, 0) : '')"></option>
             </template>
           </select>
         </label>

@@ -62,7 +62,7 @@
       </label>
       <span x-show="months < 12" x-cloak class="text-amber-300/80" title="{{ t('fixed.window_short_hint') }}">{{ t('fixed.window_short') }}</span>
       <a href="/transactions" class="hidden sm:inline hover:text-emerald-300 underline">{{ t('fixed.bookings_link') }}</a>
-      <a href="/finance" class="hidden sm:inline hover:text-emerald-300 underline">Finance Dashboard →</a>
+      <a href="/finance" class="hidden sm:inline hover:text-emerald-300 underline">{{ t('nav.finance') }} →</a>
     </div>
   </div>
 
@@ -91,7 +91,7 @@
     <div class="card p-3 sm:p-4">
       <div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('fixed.of_rarer') }}</div>
       <div class="mt-1 text-xl sm:text-2xl font-semibold tabular-nums leading-tight" x-text="fmtEur(sumBy(i => i.per_year < 12))"></div>
-      <div class="text-[11px] text-ink-500 mt-0.5" x-text="countBy(i => i.per_year < 12) + (' ' + tr('fixed.items_rarer'))"></div>
+      <div class="text-[11px] text-ink-500 mt-0.5 break-words" x-text="countBy(i => i.per_year < 12) + (' ' + tr('fixed.items_rarer'))"></div>
     </div>
   </div>
 

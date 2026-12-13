@@ -186,13 +186,13 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
         <div class="relative" style="width:13rem;height:13rem;">
           <div x-html="donutSvg" style="width:100%;height:100%;"></div>
           <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <div class="text-3xl font-semibold tabular-nums leading-none" x-text="fmt0(d.total) + ' €'"></div>
+            <div class="text-3xl font-semibold tabular-nums leading-none" x-text="DS.geld(d.total, 0)"></div>
             <div class="text-[11px] text-ink-500 mt-1">{{ t('spending.total_spent') }}</div>
           </div>
         </div>
         <div class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs" x-show="d.prev_month" x-cloak
              :class="delta > 0 ? 'bg-rose-500/10 text-rose-300' : delta < 0 ? 'bg-emerald-500/10 text-emerald-300' : 'bg-ink-700/40 text-ink-400'">
-          <span x-text="(delta > 0 ? '▲ ' : delta < 0 ? '▼ ' : '± ') + fmt0(Math.abs(delta)) + ' €'"></span>
+          <span x-text="(delta > 0 ? '▲ ' : delta < 0 ? '▼ ' : '± ') + DS.geld(Math.abs(delta), 0)"></span>
           <span class="text-ink-500" x-text="T.vs_prev.replace('{month}', d.prev_month_label)"></span>
         </div>
         {# 🔑 Was bewusst draußen steht, gehört auf die Seite. Sonst sucht
@@ -208,7 +208,7 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
            :class="d.special_included
                    ? 'bg-amber-500/20 text-amber-100 border-amber-500/50'
                    : 'bg-amber-500/10 text-amber-200 border-transparent hover:border-amber-500/50'">
-          <span x-text="'◆ ' + fmt0(d.special_total) + ' €'"></span>
+          <span x-text="'◆ ' + DS.geld(d.special_total, 0)"></span>
           <span class="text-amber-400/80"
                 x-text="d.special_included ? T.special_counted : T.special_not_counted"></span>
           <span class="text-amber-400/60" x-text="d.special_included ? '✓' : '+'"></span>
@@ -221,13 +221,13 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
             <div class="text-[10px] uppercase tracking-wider text-ink-500">{{ t('spending.income_total') }}</div>
             <div class="mt-1 text-xl font-semibold tabular-nums text-emerald-300" x-text="fmt(d.income_total)"></div>
             <div class="text-[11px] tabular-nums text-ink-500" x-show="d.prev_month" x-cloak
-                 x-text="(d.income_total - d.prev_income_total > 0 ? '+' : '') + fmt0(d.income_total - d.prev_income_total) + (' € ' + tr('spending.vs_prev_short'))"></div>
+                 x-text="(d.income_total - d.prev_income_total > 0 ? '+' : '') + DS.geld(d.income_total - d.prev_income_total, 0) + (' ' + tr('spending.vs_prev_short'))"></div>
           </div>
           <div>
             <div class="text-[10px] uppercase tracking-wider text-ink-500">{{ t('spending.total_spent') }}</div>
             <div class="mt-1 text-xl font-semibold tabular-nums text-rose-300" x-text="fmt(d.total)"></div>
             <div class="text-[11px] tabular-nums text-ink-500" x-show="d.prev_month" x-cloak
-                 x-text="(delta > 0 ? '+' : '') + fmt0(delta) + (' € ' + tr('spending.vs_prev_short'))"></div>
+                 x-text="(delta > 0 ? '+' : '') + DS.geld(delta, 0) + (' ' + tr('spending.vs_prev_short'))"></div>
           </div>
           <div>
             <div class="text-[10px] uppercase tracking-wider text-ink-500">{{ t('spending.net') }}</div>
@@ -250,7 +250,7 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
             <div class="mt-1 text-xl font-semibold tabular-nums text-ink-200" x-text="d.avg_months ? fmt(d.avg_total) : '—'"></div>
             <div class="text-[11px] tabular-nums" x-show="d.avg_months" x-cloak
                  :class="d.total > d.avg_total ? 'text-rose-300' : 'text-emerald-300'"
-                 x-text="(d.total > d.avg_total ? '+' : '') + fmt0(d.total - d.avg_total) + ' € ' + T.vs_avg"></div>
+                 x-text="(d.total > d.avg_total ? '+' : '') + DS.geld(d.total - d.avg_total, 0) + ' ' + T.vs_avg"></div>
           </div>
         </div>
         <p class="mt-4 text-xs text-ink-500" x-show="d.open_count" x-cloak>
@@ -281,7 +281,7 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
           </span>
           <span x-show="trend.clipped > 0" x-cloak class="hidden sm:inline text-amber-300/90"
                 x-text="(trend.clipped === 1 ? T.trend_clipped_one : T.trend_clipped)
-                          .replace('{n}', trend.clipped).replace('{cap}', fmt0(trend.cap) + ' €')"></span>
+                          .replace('{n}', trend.clipped).replace('{cap}', DS.geld(trend.cap, 0))"></span>
         </div>
       </div>
 
@@ -316,7 +316,7 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
                  :style="'bottom: calc(' + budgetLinePct + '% )'">
               <div class="border-t border-dashed border-amber-400/60"></div>
               <div class="absolute right-0 -top-2.5 text-[9px] leading-none text-amber-300 bg-ink-800/80 rounded px-1 whitespace-nowrap"
-                   x-text="T.game_per_day_max.replace('{v}', fmt0(budgetPerDay) + ' €')"></div>
+                   x-text="T.game_per_day_max.replace('{v}', DS.geld(budgetPerDay, 0))"></div>
             </div>
 
             {# Ø-Linie über den ganzen Zeitraum #}
@@ -605,7 +605,7 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
                   <span class="font-medium text-sm">
                     <span x-text="label(c.category)"></span>
                     <span x-show="c.fixed > 0" x-cloak class="ml-1.5 text-[10px] uppercase tracking-wide rounded px-1.5 py-0.5 border border-ink-600 text-ink-400"
-                          x-text="tr('spending.fixed_pill') + (c.fixed < c.total - 0.5 ? ' ' + fmt0(c.fixed) + ' €' : '')"></span>
+                          x-text="tr('spending.fixed_pill') + (c.fixed < c.total - 0.5 ? ' ' + DS.geld(c.fixed, 0) : '')"></span>
                   </span>
                   <span class="text-sm font-semibold tabular-nums whitespace-nowrap" x-text="fmt(c.total)"></span>
                 </div>
@@ -616,8 +616,8 @@ window.__spendingBudget = {{ (budget_period or None) | tojson }};</script>
                   <span x-text="c.count + (' ' + tr('spending.bookings') + ' · ') + c.share + ' %'"></span>
                   <span class="tabular-nums whitespace-nowrap">
                     <span x-show="d.prev_month" x-cloak :class="c.total - c.prev > 0 ? 'text-rose-300' : c.total - c.prev < 0 ? 'text-emerald-300' : ''"
-                          x-text="(c.total - c.prev > 0 ? '+' : '') + fmt0(c.total - c.prev) + (' € ' + tr('spending.vs_prev_short'))"></span>
-                    <span x-show="d.avg_months" x-cloak class="ml-2" x-text="'Ø ' + fmt0(c.avg) + ' €'"></span>
+                          x-text="(c.total - c.prev > 0 ? '+' : '') + DS.geld(c.total - c.prev, 0) + (' ' + tr('spending.vs_prev_short'))"></span>
+                    <span x-show="d.avg_months" x-cloak class="ml-2" x-text="'Ø ' + DS.geld(c.avg, 0)"></span>
                   </span>
                 </div>
               </div>

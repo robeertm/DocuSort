@@ -2477,8 +2477,18 @@ def create_app(
         except (ValueError, IndexError, KeyError):
             return ym
 
-    def _dmy(iso: str) -> str:
-        return f"{iso[8:10]}.{iso[5:7]}.{iso[0:4]}" if iso and len(iso) >= 10 else iso
+    def _dmy(iso: str, lang: str = "de") -> str:
+        """ISO date in the reading order of the chosen language: 23.11.2026
+        (de), 23/11/2026 (fr, es, it), 11/23/2026 (en) — the same order the
+        amounts and the chart labels already follow (DS_LOCALE)."""
+        if not iso or len(iso) < 10:
+            return iso
+        d, m, y = iso[8:10], iso[5:7], iso[0:4]
+        if lang == "en":
+            return f"{m}/{d}/{y}"
+        if lang in ("fr", "es", "it"):
+            return f"{d}/{m}/{y}"
+        return f"{d}.{m}.{y}"
 
     # Die Zeitraum-Arten, die /ausgaben schneiden kann. `salary` bleibt die
     # Vorgabe — der Gehaltsmonat ist die Frage, die taeglich zaehlt. Die
@@ -2551,12 +2561,12 @@ def create_app(
             # Ein volles Kalenderjahr sagt man als Jahr, nicht als zwei Daten.
             if a and b and a[4:] == "-01-01" and b[4:] == "-12-31" and a[:4] == b[:4]:
                 return a[:4]
-            return f"{_dmy(a)} – {_dmy(b)}"
+            return f"{_dmy(a, lang)} – {_dmy(b, lang)}"
 
         month_options = []
         if data["mode"] == "salary":
             for p in reversed(periods or []):
-                month_options.append({"key": p["start"], "label": f"{_dmy(p['start'])} – {_dmy(p['end'])}"
+                month_options.append({"key": p["start"], "label": f"{_dmy(p['start'], lang)} – {_dmy(p['end'], lang)}"
                                       + (" · " + translate("finance.periods.now", lang) if p.get("is_current") else "")})
         elif data["mode"] == "range":
             for w in (windows or []):
@@ -2572,7 +2582,7 @@ def create_app(
             data["years"] = []
         data["month_label"] = _label(data["month"], data["range_start"], data["range_end"])
         data["prev_month_label"] = _label(data["prev_month"], data["prev_range_start"], data["prev_range_end"])
-        data["range_label"] = f"{_dmy(data['range_start'])} – {_dmy(data['range_end'])}" if data.get("range_start") else ""
+        data["range_label"] = f"{_dmy(data['range_start'], lang)} – {_dmy(data['range_end'], lang)}" if data.get("range_start") else ""
         data["month_options"] = month_options
         data["labels"] = _cat_labels(lang)
         data["cats"] = _cat_keys(request)
@@ -2706,7 +2716,7 @@ def create_app(
                 t=lambda k: translate(k, lang),
                 label=lambda k: etiketten.get(k, k),
                 geld=_money,
-                erzeugt=_dmy(datetime.now().date().isoformat()),
+                erzeugt=_dmy(datetime.now().date().isoformat(), lang),
                 konten=konten,
             )
         except ImportError as exc:
