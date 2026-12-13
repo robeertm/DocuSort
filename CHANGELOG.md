@@ -7,6 +7,11 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.16] - 2026-12-13
+
+### Changed
+- The bundled Tailscale client in the container image moves from 1.86.2 to 1.106.5 (same userspace mode, same flags).
+
 ## [1.9.15] - 2026-12-12
 
 ### Fixed

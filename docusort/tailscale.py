@@ -43,7 +43,7 @@ _daemon: subprocess.Popen | None = None
 #
 # `--outbound-http-proxy-listen` laesst tailscaled einen HTTP-Proxy auf
 # localhost oeffnen, der Ziele im Tailnet ueber seinen eigenen Netzstapel
-# erreicht. Gemessen am veroeffentlichten Abbild (tailscaled 1.86.2): der
+# erreicht. Gemessen am veroeffentlichten Abbild (tailscaled 1.86.2, Pin seit 1.9.16: 1.106.5): der
 # Schalter wird angenommen, der Proxy beantwortet `GET http://100.x/…`.
 # 🔴 Nur localhost — von aussen ist dieser Proxy nicht zu erreichen.
 AUSGANG_PORT = 1055

@@ -36,7 +36,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # `TARGETARCH` setzt Docker beim Bauen je Architektur (amd64 / arm64) — ohne
 # das zoege ein Abbild die Binaerdateien der falschen Maschine.
 ARG TARGETARCH
-ARG TAILSCALE_VERSION=1.86.2
+ARG TAILSCALE_VERSION=1.106.5
 RUN set -eux; \
     apt-get update && apt-get install -y --no-install-recommends curl ca-certificates; \
     curl -fsSL "https://pkgs.tailscale.com/stable/tailscale_${TAILSCALE_VERSION}_${TARGETARCH}.tgz" \
