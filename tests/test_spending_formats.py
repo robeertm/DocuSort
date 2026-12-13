@@ -21,3 +21,9 @@ def test_range_dates_follow_the_language():
 def test_fixed_costs_dashboard_link_is_translated():
     src = (WEB / "templates" / "fixkosten.html").read_text(encoding="utf-8")
     assert "Finance Dashboard" not in src
+
+
+def test_fixed_costs_chips_wrap():
+    src = (WEB / "templates" / "fixkosten.html").read_text(encoding="utf-8")
+    assert ".chip.chip-wrap { white-space: normal" in src
+    assert 'class="chip bg' not in src and 'class="chip border' not in src

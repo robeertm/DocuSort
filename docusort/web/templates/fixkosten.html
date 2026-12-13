@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}{{ t('fixed.title') }} · DocuSort{% endblock %}
 {% block content %}
+<style>
+  /* Long translated chips wrap inside the card instead of running past its edge. */
+  .chip.chip-wrap { white-space: normal; max-width: 100%; border-radius: 0.75rem; }
+</style>
 
 <div x-data="fixkosten()" x-init="load()" class="space-y-5">
 
@@ -194,9 +198,9 @@
               <div class="m-sub text-ink-500"
                    x-text="(i.is_avg ? '' : fmtEur(i.amount) + ' · ') + i.hits + '× · ' + fmtEur(i.yearly) + (' ' + tr('fixed.per_year_abbr')) + ' · ' + i.last"></div>
               <div class="mt-1 flex flex-wrap gap-1.5">
-                <span x-show="i.is_saving" x-cloak class="chip border border-violet-500/50 text-violet-200 bg-violet-500/10">{{ t('fixed.saving_badge') }}</span>
-                <span x-show="i.forced === 'in'" x-cloak class="chip bg-emerald-500/10 text-emerald-300">{{ t('fixed.marked_by_you') }}</span>
-                <span x-show="i.hits < 2" x-cloak class="chip bg-amber-500/10 text-amber-300">{{ t('fixed.single_booking_year') }}</span>
+                <span x-show="i.is_saving" x-cloak class="chip chip-wrap border border-violet-500/50 text-violet-200 bg-violet-500/10">{{ t('fixed.saving_badge') }}</span>
+                <span x-show="i.forced === 'in'" x-cloak class="chip chip-wrap bg-emerald-500/10 text-emerald-300">{{ t('fixed.marked_by_you') }}</span>
+                <span x-show="i.hits < 2" x-cloak class="chip chip-wrap bg-amber-500/10 text-amber-300">{{ t('fixed.single_booking_year') }}</span>
               </div>
             </div>
             <div class="shrink-0 text-right">
@@ -380,7 +384,7 @@
             <div class="m-sub mt-0.5" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i)"></div>
             <div class="m-sub text-ink-500"
                  x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + i.last"></div>
-            <span x-show="i.forced === 'out'" x-cloak class="chip bg-rose-500/10 text-rose-300 mt-1">{{ t('fixed.taken_out') }}</span>
+            <span x-show="i.forced === 'out'" x-cloak class="chip chip-wrap bg-rose-500/10 text-rose-300 mt-1">{{ t('fixed.taken_out') }}</span>
           </div>
           <div class="shrink-0 text-right">
             <div class="m-amount text-ink-300" x-text="fmtEur(i.monthly)"></div>

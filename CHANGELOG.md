@@ -11,7 +11,7 @@ along the way rather than every single step.
 
 ### Fixed
 - Monthly spending page: amounts now use one currency format per language (English showed `€5,595.00` next to `1,328 €`), and the period dates follow the language (11/23/2026 in English, 23/11/2026 in French, Spanish and Italian, 23.11.2026 in German).
-- Fixed costs: the link to the finance page is translated instead of the English "Finance Dashboard", and long translated captions wrap inside their card on the phone instead of running past the edge.
+- Fixed costs: the link to the finance page is translated instead of the English "Finance Dashboard", and long translated captions wrap inside their card on the phone instead of running past the edge; the chips in the item list wrap as well.
 
 ## [1.9.16] - 2026-12-13
 
