@@ -36,3 +36,16 @@ def test_ds_formatters_are_cached_and_dates_localised():
     assert "DS.datum = function" in base
     fix = (WEB / "templates" / "fixkosten.html").read_text(encoding="utf-8")
     assert "DS.datum(data.since)" in fix and "i.last\"" not in fix
+
+
+def test_fixed_costs_checkboxes_have_a_44px_touch_area_on_phones():
+    fix = (WEB / "templates" / "fixkosten.html").read_text(encoding="utf-8")
+    base = (WEB / "templates" / "base.html").read_text(encoding="utf-8")
+    # Every checkbox sits inside a label; the phone card rows use the enlarged cb-hit label.
+    assert len(re.findall(r'<label class="cb-hit shrink-0"><input type="checkbox"', fix)) == 3
+    assert "label.cb-hit:has(> input) { min-width: 44px; min-height: 44px;" in base
+    assert "label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 44px;" in base
+    # Only the desktop table (hidden below sm) keeps bare checkboxes.
+    for m in re.finditer(r'<input type="checkbox"', fix):
+        before = fix[max(0, m.start() - 120):m.start()]
+        assert "<label" in before or "<td" in before

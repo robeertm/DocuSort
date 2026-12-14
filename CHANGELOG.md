@@ -7,6 +7,12 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [Unreleased]
+
+### Fixed
+
+* Fixed costs: the row tick boxes on the phone keep their 44 px touch area in every language (regression test added).
+
 ## [1.9.19] - 2026-12-14
 
 ### Added
