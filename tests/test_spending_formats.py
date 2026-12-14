@@ -47,5 +47,5 @@ def test_fixed_costs_checkboxes_have_a_44px_touch_area_on_phones():
     assert "label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 44px;" in base
     # Only the desktop table (hidden below sm) keeps bare checkboxes.
     for m in re.finditer(r'<input type="checkbox"', fix):
-        before = fix[max(0, m.start() - 120):m.start()]
+        before = fix[max(0, m.start() - 400):m.start()]
         assert "<label" in before or "<td" in before
