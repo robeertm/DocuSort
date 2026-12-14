@@ -7,6 +7,11 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.19] - 2026-12-14
+
+### Added
+- Regression tests for the delivery account used by the mail companion (`POST /upload`): on a fresh install and on databases written by 1.7.2, 1.8.0 and 1.9.0 the account keeps its password hash, role and active flag through repeated restarts, still logs in and uploads after an update, keeps a running session across a restart, stays limited to uploading, follows the pairing word file as the single source of truth, and is pulled back to the narrow role if it was widened or deactivated.
+
 ## [1.9.18] - 2026-12-14
 
 ### Fixed
