@@ -27,3 +27,12 @@ def test_fixed_costs_chips_wrap():
     src = (WEB / "templates" / "fixkosten.html").read_text(encoding="utf-8")
     assert ".chip.chip-wrap { white-space: normal" in src
     assert 'class="chip bg' not in src and 'class="chip border' not in src
+
+
+def test_ds_formatters_are_cached_and_dates_localised():
+    base = (WEB / "templates" / "base.html").read_text(encoding="utf-8")
+    assert "new Intl.NumberFormat(DS_LOCALE" in base and "DS._nf" in base
+    assert "n.toLocaleString(DS_LOCALE" not in base
+    assert "DS.datum = function" in base
+    fix = (WEB / "templates" / "fixkosten.html").read_text(encoding="utf-8")
+    assert "DS.datum(data.since)" in fix and "i.last\"" not in fix

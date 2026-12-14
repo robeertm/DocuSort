@@ -508,18 +508,36 @@ const DS_LOCALE = {{ (lang ~ ('-US' if lang == 'en' else '-' ~ lang.upper())) | 
 // 🔑 Dieselben Regeln wie die Filter `money` und `zahl` im Server (app.py) —
 // eine Zahl darf nicht anders aussehen, je nachdem wer sie gesetzt hat.
 window.DS = window.DS || {};
+// Intl.NumberFormat is costly to build; one instance per (kind, digits) is
+// reused for every call (the spending page formats hundreds of amounts).
+DS._nf = {};
+DS._fmt = function (kind, stellen) {
+  const key = kind + stellen;
+  if (!DS._nf[key]) {
+    const o = { minimumFractionDigits: stellen, maximumFractionDigits: stellen };
+    if (kind === 'geld') { o.style = 'currency'; o.currency = 'EUR'; }
+    DS._nf[key] = new Intl.NumberFormat(DS_LOCALE, o);
+  }
+  return DS._nf[key];
+};
 DS.geld = function (v, stellen) {
   const n = Number(v);
   if (v === null || v === undefined || v === '' || !isFinite(n)) return '—';
-  const s = (stellen === undefined) ? 2 : stellen;
-  return n.toLocaleString(DS_LOCALE, { style: 'currency', currency: 'EUR',
-                                       minimumFractionDigits: s, maximumFractionDigits: s });
+  return DS._fmt('geld', (stellen === undefined) ? 2 : stellen).format(n);
 };
 DS.zahl = function (v, stellen) {
   const n = Number(v);
   if (v === null || v === undefined || v === '' || !isFinite(n)) return '—';
-  const s = (stellen === undefined) ? 0 : stellen;
-  return n.toLocaleString(DS_LOCALE, { minimumFractionDigits: s, maximumFractionDigits: s });
+  return DS._fmt('zahl', (stellen === undefined) ? 0 : stellen).format(n);
+};
+// ISO date (YYYY-MM-DD) in the reading order of the chosen language.
+DS.datum = function (iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
+  if (!m) return iso || '';
+  const l = DS_LOCALE.slice(0, 2);
+  if (l === 'en') return m[2] + '/' + m[3] + '/' + m[1];
+  if (l === 'fr' || l === 'es' || l === 'it') return m[3] + '/' + m[2] + '/' + m[1];
+  return m[3] + '.' + m[2] + '.' + m[1];
 };
 const T = {{ js_translations | tojson }};
 const CAT_LABELS = {{ cat_labels | tojson }};

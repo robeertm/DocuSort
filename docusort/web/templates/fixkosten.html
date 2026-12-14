@@ -176,7 +176,7 @@
         </span>
       </h2>
       <span class="text-xs text-ink-500" x-show="loading">{{ t('fixed.loading') }}</span>
-      <span class="text-xs text-ink-500" x-show="!loading" x-text="tr('fixed.since_date').replace('{date}', data.since)"></span>
+      <span class="text-xs text-ink-500" x-show="!loading" x-text="tr('fixed.since_date').replace('{date}', DS.datum(data.since))"></span>
     </div>
     {# ---------- Handy: Liste statt Tabelle ----------
        Zehn Spalten auf 386 px sind keine Tabelle mehr, sondern ein Gedränge.
@@ -196,7 +196,7 @@
                  x-text="i.is_avg ? catLabel(i.category) + (' ' + tr('fixed.all_but_contracts')) : i.name"></a>
               <div class="m-sub mt-0.5" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i)"></div>
               <div class="m-sub text-ink-500"
-                   x-text="(i.is_avg ? '' : fmtEur(i.amount) + ' · ') + i.hits + '× · ' + fmtEur(i.yearly) + (' ' + tr('fixed.per_year_abbr')) + ' · ' + i.last"></div>
+                   x-text="(i.is_avg ? '' : fmtEur(i.amount) + ' · ') + i.hits + '× · ' + fmtEur(i.yearly) + (' ' + tr('fixed.per_year_abbr')) + ' · ' + DS.datum(i.last)"></div>
               <div class="mt-1 flex flex-wrap gap-1.5">
                 <span x-show="i.is_saving" x-cloak class="chip chip-wrap border border-violet-500/50 text-violet-200 bg-violet-500/10">{{ t('fixed.saving_badge') }}</span>
                 <span x-show="i.forced === 'in'" x-cloak class="chip chip-wrap bg-emerald-500/10 text-emerald-300">{{ t('fixed.marked_by_you') }}</span>
@@ -253,7 +253,7 @@
                       x-text="((i.one_offs || []).length > 1 ? tr('fixed.without_one_offs') : tr('fixed.without_one_off')) + ' ' + (i.one_offs || []).map(o => o.name.slice(0, 22) + ' ' + fmtEur(o.amount)).join(', ')"></span>
                 <span x-show="i.clusters > 1" x-cloak class="block text-[10px] text-ink-500" x-text="tr('fixed.contract_n').replace('{n}', i.cluster + 1).replace('{total}', i.clusters) + (' ' + tr('fixed.at_this_payee'))"></span>
                 <span x-show="i.is_saving" x-cloak class="inline-block text-[10px] uppercase tracking-wide rounded px-1.5 py-0.5 border border-violet-500/50 text-violet-200 bg-violet-500/10 mt-0.5">{{ t('fixed.saving_badge') }}</span>
-                <span class="block text-[11px] text-ink-500 md:hidden" x-text="rhythmLabel(i) + (i.is_avg ? '' : (' · ' + tr('fixed.per_payment') + ' ') + fmtEur(i.amount)) + ' · ' + i.hits + ('× · ' + tr('fixed.last') + ' ') + i.last + ' · ' + fmtEur(i.yearly) + tr('fixed.per_year_abbr')"></span>
+                <span class="block text-[11px] text-ink-500 md:hidden" x-text="rhythmLabel(i) + (i.is_avg ? '' : (' · ' + tr('fixed.per_payment') + ' ') + fmtEur(i.amount)) + ' · ' + i.hits + ('× · ' + tr('fixed.last') + ' ') + DS.datum(i.last) + ' · ' + fmtEur(i.yearly) + tr('fixed.per_year_abbr')"></span>
                 <select x-show="!i.is_avg" x-effect="const v = i.category; $nextTick(() => { $el.value = v; })" @change="recategorize(i, $event)" :disabled="busy"
                         class="sm:hidden mt-1 rounded bg-ink-900/60 border border-ink-800 px-1.5 py-1 text-xs max-w-full">
                   <template x-for="c in cats" :key="c"><option :value="c" x-text="catLabel(c)"></option></template>
@@ -277,7 +277,7 @@
               <td class="px-2 sm:px-3 py-2 text-right tabular-nums text-rose-300 font-medium whitespace-nowrap" x-text="fmtEur(i.monthly)"></td>
               <td class="px-3 py-2 text-right tabular-nums text-ink-300 whitespace-nowrap hidden md:table-cell" x-text="fmtEur(i.yearly)"></td>
               <td class="px-3 py-2 text-right tabular-nums text-ink-500 hidden lg:table-cell" x-text="i.hits + '×'"></td>
-              <td class="px-3 py-2 text-ink-500 tabular-nums whitespace-nowrap hidden lg:table-cell" x-text="i.last"></td>
+              <td class="px-3 py-2 text-ink-500 tabular-nums whitespace-nowrap hidden lg:table-cell" x-text="DS.datum(i.last)"></td>
               <td class="px-3 py-2 text-ink-500 tabular-nums whitespace-nowrap hidden xl:table-cell" x-text="i.next_due || '—'"></td>
             </tr>
           </template>
@@ -321,7 +321,7 @@
             <a :href="txLink(i)" class="m-title block hover:text-emerald-300" x-text="i.name"></a>
             <div class="m-sub mt-0.5" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i)"></div>
             <div class="m-sub text-amber-300/80"
-                 x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + i.last + ' ' + tr('fixed.days_ago').replace('{n}', i.days_since)"></div>
+                 x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + DS.datum(i.last) + ' ' + tr('fixed.days_ago').replace('{n}', i.days_since)"></div>
           </div>
           <div class="shrink-0 text-right m-sub" x-text="(tr('fixed.would_be') + ' ') + fmtEur(i.monthly) + ('/' + tr('fixed.month_abbr'))"></div>
         </div>
@@ -341,13 +341,13 @@
               <td class="px-2 sm:px-3 py-2 font-medium max-w-[320px] min-w-0 [overflow-wrap:anywhere]">
                 <a :href="txLink(i)" class="block break-words hover:text-emerald-300" x-text="i.name"></a>
                 <span x-show="i.clusters > 1" x-cloak class="block text-[10px] text-ink-500" x-text="tr('fixed.contract_n').replace('{n}', i.cluster + 1).replace('{total}', i.clusters) + (' ' + tr('fixed.at_this_payee'))"></span>
-                <span class="block text-[11px] text-ink-500 sm:hidden" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i) + ' · ' + i.hits + ('× · ' + tr('fixed.last') + ' ') + i.last"></span>
+                <span class="block text-[11px] text-ink-500 sm:hidden" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i) + ' · ' + i.hits + ('× · ' + tr('fixed.last') + ' ') + DS.datum(i.last)"></span>
               </td>
               <td class="px-3 py-2 text-ink-400 whitespace-nowrap hidden sm:table-cell" x-text="catLabel(i.category)"></td>
               <td class="px-3 py-2 text-ink-300 whitespace-nowrap hidden md:table-cell" x-text="rhythmLabel(i)"></td>
               <td class="px-3 py-2 text-right tabular-nums text-ink-200 hidden md:table-cell" x-text="fmtEur(i.amount)"></td>
               <td class="px-2 sm:px-3 py-2 text-right tabular-nums text-ink-500 sm:whitespace-nowrap w-24 sm:w-auto" x-text="(tr('fixed.would_be') + ' ') + fmtEur(i.monthly) + '/M'"></td>
-              <td class="px-3 py-2 text-right tabular-nums text-amber-300/90 whitespace-nowrap hidden sm:table-cell" x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + i.last + ' ' + tr('fixed.days_ago').replace('{n}', i.days_since)"></td>
+              <td class="px-3 py-2 text-right tabular-nums text-amber-300/90 whitespace-nowrap hidden sm:table-cell" x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + DS.datum(i.last) + ' ' + tr('fixed.days_ago').replace('{n}', i.days_since)"></td>
             </tr>
           </template>
         </tbody>
@@ -383,7 +383,7 @@
                x-text="i.is_avg ? catLabel(i.category) + (' ' + tr('fixed.all_but_contracts_avg')) : i.name"></a>
             <div class="m-sub mt-0.5" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i)"></div>
             <div class="m-sub text-ink-500"
-                 x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + i.last"></div>
+                 x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + DS.datum(i.last)"></div>
             <span x-show="i.forced === 'out'" x-cloak class="chip chip-wrap bg-rose-500/10 text-rose-300 mt-1">{{ t('fixed.taken_out') }}</span>
           </div>
           <div class="shrink-0 text-right">
@@ -412,13 +412,13 @@
                 <span x-show="i.forced === 'out'" x-cloak class="text-[10px] text-rose-400">{{ t('fixed.taken_out') }}
                   · <button type="button" @click="override(i, '')" class="underline hover:text-rose-200" title="{{ t('fixed.clear_mark_hint') }}">{{ t('fixed.reset') }}</button></span>
                 <span x-show="i.hits < 2" x-cloak class="text-[10px] text-ink-500">{{ t('fixed.single_booking_would') }}</span>
-                <span class="block text-[11px] text-ink-500 sm:hidden" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i) + ' · ' + i.hits + ('× · ' + tr('fixed.last') + ' ') + i.last"></span>
+                <span class="block text-[11px] text-ink-500 sm:hidden" x-text="catLabel(i.category) + ' · ' + rhythmLabel(i) + ' · ' + i.hits + ('× · ' + tr('fixed.last') + ' ') + DS.datum(i.last)"></span>
               </td>
               <td class="px-3 py-2 text-ink-400 whitespace-nowrap hidden sm:table-cell" x-text="catLabel(i.category)"></td>
               <td class="px-3 py-2 text-ink-300 whitespace-nowrap hidden md:table-cell" x-text="rhythmLabel(i)"></td>
               <td class="px-3 py-2 text-right tabular-nums text-ink-200 hidden md:table-cell" x-text="'~' + fmtEur(i.amount)"></td>
               <td class="px-2 sm:px-3 py-2 text-right tabular-nums text-ink-400 sm:whitespace-nowrap w-24 sm:w-auto" x-text="fmtEur(i.monthly) + ('/' + tr('fixed.month_abbr'))"></td>
-              <td class="px-3 py-2 text-right tabular-nums text-ink-500 whitespace-nowrap hidden sm:table-cell" x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + i.last"></td>
+              <td class="px-3 py-2 text-right tabular-nums text-ink-500 whitespace-nowrap hidden sm:table-cell" x-text="i.hits + ('× · ' + tr('fixed.last') + ' ') + DS.datum(i.last)"></td>
             </tr>
           </template>
           <tr x-show="search.trim().length >= 2 && listedCandidates.length === 0" x-cloak>
