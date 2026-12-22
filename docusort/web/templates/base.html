@@ -94,6 +94,12 @@
     button.text-xs, button.text-\[11px\] { min-height: 44px; min-width: 44px; }
   }
 
+  /* Wide screens (2000/2560 px): running text keeps a readable measure instead of
+     stretching across the whole card (about 90 characters per line). */
+  @media (min-width: 1024px) {
+    main :is(p, div):is(.text-xs, .text-sm, [class*="text-\[1"]):not(:has(*)):not(.tabular-nums), main p:is(.text-xs, .text-sm, [class*="text-\[1"]) { max-width: 80ch; }
+  }
+
   /* Light/dark palette lives in tailwind.css (CSS variables, see scripts/build/input.css). */
 </style>
 <link rel="stylesheet" href="/static/tailwind.css?v={{ version }}">

@@ -95,7 +95,7 @@
     <div class="card p-3 sm:p-4">
       <div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('fixed.of_rarer') }}</div>
       <div class="mt-1 text-xl sm:text-2xl font-semibold tabular-nums leading-tight" x-text="fmtEur(sumBy(i => i.per_year < 12))"></div>
-      <div class="text-[11px] text-ink-500 mt-0.5 break-words" x-text="countBy(i => i.per_year < 12) + (' ' + tr('fixed.items_rarer'))"></div>
+      <div class="text-[11px] text-ink-500 mt-0.5 break-words" x-text="countBy(i => i.per_year < 12) + (' ' + tr('fixed.items_rarer').replace(/\//g, '/\u200b'))"></div>
     </div>
   </div>
 

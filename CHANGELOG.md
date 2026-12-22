@@ -7,11 +7,14 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
-## [Unreleased]
+## [1.9.20] - 2026-12-22
 
 ### Fixed
 
 * Fixed costs: the row tick boxes on the phone keep their 44 px touch area in every language (regression test added).
+* Wide screens (2000 / 2560 px): hints and running text keep a readable line length (about 90 characters) instead of stretching across the whole card.
+* Fixed costs on the phone: the "quarterly/half-yearly/yearly" tile text can wrap after the slash, so no word is broken mid-word in French and Italian.
+* Spending: the long period labels in the leaderboard have a tooltip when they are shortened on the phone.
 
 ## [1.9.19] - 2026-12-14
 
