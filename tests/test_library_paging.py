@@ -89,3 +89,10 @@ def test_library_is_compressed_but_downloads_are_not(env):
     assert r.headers.get("content-encoding") == "gzip"
     z = c.get("/api/export.zip", headers={"Accept-Encoding": "gzip"})
     assert z.headers.get("content-encoding") != "gzip"
+
+
+def test_next_page_is_prefetched_and_search_debounce_is_short(env):
+    c, _ = env
+    voll = c.get("/library").text
+    assert "keyup delay:200ms" in voll
+    assert "data-mehr" in voll and "vorladen once" in voll

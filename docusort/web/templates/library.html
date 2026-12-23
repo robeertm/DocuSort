@@ -85,7 +85,7 @@
   x-data="{ mFilters: false }"
   class="card p-4 mb-6 space-y-3"
   hx-get="/library?partial=1{% if trash %}&trash=1{% endif %}"
-  hx-trigger="change, keyup delay:400ms from:input[name=q]"
+  hx-trigger="change, keyup delay:200ms from:input[name=q]"
   hx-target="#grid"
   {# The URL to push comes back as an `HX-Push-Url` header from the route,
      never from this attribute: `hx-push-url="true"` would push the request
@@ -222,6 +222,17 @@
   </div>
 </form>
 <script>
+{# Naechste Karten schon vor dem Sichtbarwerden holen (900 px Vorlauf), damit
+   das Scrollen nicht auf die Antwort wartet. htmx kennt keinen rootMargin. #}
+(function () {
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { io.unobserve(e.target); htmx.trigger(e.target, 'vorladen'); }
+  }), { rootMargin: '0px 0px 900px 0px' });
+  const schau = r => (r || document).querySelectorAll('[data-mehr]').forEach(el => io.observe(el));
+  document.addEventListener('htmx:load', e => schau(e.detail.elt));
+  schau();
+})();
 function libQuickScan(btn, days) {
   const form = btn.closest('form');
   const pad = n => String(n).padStart(2, '0');

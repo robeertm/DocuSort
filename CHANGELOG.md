@@ -7,6 +7,12 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [Unreleased]
+
+### Changed
+
+* Library: the search starts after 200 ms of typing instead of 400 ms, and the next page of cards is fetched 900 px before the end of the list instead of when it becomes visible, so scrolling in Safari no longer waits for the answer. Measured in WebKit (390 and 1440).
+
 ## [1.9.21] - 2026-12-23
 
 ### Security

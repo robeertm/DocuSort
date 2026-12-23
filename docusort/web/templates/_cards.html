@@ -85,9 +85,9 @@
    Karten und ersetzt sich selbst. Alles bleibt erreichbar, aber ein Bestand von
    5 000 Dokumenten kostet am Handy nur noch die erste Seite. #}
 {% if mehr_ab is not none %}
-<div class="col-span-full flex justify-center py-2"
+<div class="col-span-full flex justify-center py-2" data-mehr
      hx-get="/library?partial=1&more=1&offset={{ mehr_ab }}{{ slice_qs | default('', true) | replace('?', '&') }}"
-     hx-trigger="revealed" hx-target="this" hx-swap="outerHTML" hx-push-url="false">
+     hx-trigger="revealed, vorladen once" hx-target="this" hx-swap="outerHTML" hx-push-url="false">
   <button type="button" class="btn-secondary tap min-h-[44px]"
           hx-get="/library?partial=1&more=1&offset={{ mehr_ab }}{{ slice_qs | default('', true) | replace('?', '&') }}"
           hx-target="closest div" hx-swap="outerHTML" hx-push-url="false">
