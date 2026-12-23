@@ -278,7 +278,7 @@
               <td class="px-3 py-2 text-right tabular-nums text-ink-300 whitespace-nowrap hidden md:table-cell" x-text="fmtEur(i.yearly)"></td>
               <td class="px-3 py-2 text-right tabular-nums text-ink-500 hidden lg:table-cell" x-text="i.hits + '×'"></td>
               <td class="px-3 py-2 text-ink-500 tabular-nums whitespace-nowrap hidden lg:table-cell" x-text="DS.datum(i.last)"></td>
-              <td class="px-3 py-2 text-ink-500 tabular-nums whitespace-nowrap hidden xl:table-cell" x-text="i.next_due || '—'"></td>
+              <td class="px-3 py-2 text-ink-500 tabular-nums whitespace-nowrap hidden xl:table-cell" x-text="i.next_due ? DS.datum(i.next_due) : '—'"></td>
             </tr>
           </template>
           <tr x-show="!loading && visibleItems.length === 0" x-cloak>

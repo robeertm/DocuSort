@@ -7,6 +7,12 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.23] - 2026-12-23
+
+### Fixed
+
+* Fixed costs: the "next due" column now shows the date in the reading order of the chosen language (31.12.2026, 12/31/2026 …) instead of the ISO form 2026-12-31.
+
 ## [1.9.22] - 2026-12-23
 
 ### Changed

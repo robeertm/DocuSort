@@ -49,3 +49,10 @@ def test_fixed_costs_checkboxes_have_a_44px_touch_area_on_phones():
     for m in re.finditer(r'<input type="checkbox"', fix):
         before = fix[max(0, m.start() - 400):m.start()]
         assert "<label" in before or "<td" in before
+
+
+def test_fixkosten_next_due_uses_locale_date():
+    from pathlib import Path
+    fix = Path("docusort/web/templates/fixkosten.html").read_text()
+    assert "DS.datum(i.next_due)" in fix
+    assert "i.next_due || " not in fix
