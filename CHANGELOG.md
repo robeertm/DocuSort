@@ -7,6 +7,12 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.21] - 2026-12-23
+
+### Security
+
+* Updated the PDF library (pypdf 6.21.4 -> 7.2.0): fixes excessive memory use on crafted PDF font maps (GHSA-vxwm-8m4v-3m2w). No change in behaviour; the full test suite passes with the new version.
+
 ## [1.9.20] - 2026-12-22
 
 ### Fixed
