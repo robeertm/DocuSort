@@ -9,9 +9,12 @@ along the way rather than every single step.
 
 ## [Unreleased]
 
+## [1.9.22] - 2026-12-23
+
 ### Changed
 
 * Library: the search starts after 200 ms of typing instead of 400 ms, and the next page of cards is fetched 900 px before the end of the list instead of when it becomes visible, so scrolling in Safari no longer waits for the answer. Measured in WebKit (390 and 1440).
+* Library: when a page of cards is swapped in, the observer now watches the marker row itself, so the next page keeps loading reliably while scrolling (browser test over three pages added).
 
 ## [1.9.21] - 2026-12-23
 
