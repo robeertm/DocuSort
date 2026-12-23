@@ -229,7 +229,11 @@
   const io = new IntersectionObserver(es => es.forEach(e => {
     if (e.isIntersecting) { io.unobserve(e.target); htmx.trigger(e.target, 'vorladen'); }
   }), { rootMargin: '0px 0px 900px 0px' });
-  const schau = r => (r || document).querySelectorAll('[data-mehr]').forEach(el => io.observe(el));
+  const schau = r => {
+    r = r || document;
+    if (r.matches && r.matches('[data-mehr]')) io.observe(r);
+    r.querySelectorAll('[data-mehr]').forEach(el => io.observe(el));
+  };
   document.addEventListener('htmx:load', e => schau(e.detail.elt));
   schau();
 })();
