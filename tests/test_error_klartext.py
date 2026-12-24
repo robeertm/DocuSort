@@ -40,6 +40,7 @@ def test_inline_scripts_parse():
         s = f.read_text(encoding="utf-8")
         for i, m in enumerate(re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", s, re.S)):
             code = m.group(1)
+            code = re.sub(r"\{#.*?#\}", "", code, flags=re.S)
             code = re.sub(r"\{%.*?%\}", "", code, flags=re.S)
             code = re.sub(r"\{\{.*?\}\}", "null", code, flags=re.S)
             with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as t:
