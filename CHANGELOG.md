@@ -7,6 +7,12 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.25] - 2026-12-24
+
+### Added
+
+* Library search: the hit count is shown above the list ("more than N" when it spans several pages), and an empty search offers ways out: single words of the query and one link per active filter that drops just that filter. All five languages.
+
 ## [1.9.24] - 2026-12-24
 
 ### Fixed

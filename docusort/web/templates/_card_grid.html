@@ -9,6 +9,13 @@
     {{ t('library.search.hint_locker') }}
   </div>
 {% endif %}
+{% if filter.q and filter.q.strip() and docs %}
+<p class="mb-3 text-sm text-ink-300 tabular-nums" role="status" data-treffer-zahl>
+  {% if treffer_mehr %}{{ t('library.search.count_more', n=treffer_n) }}
+  {% elif treffer_n == 1 %}{{ t('library.search.count_one') }}
+  {% else %}{{ t('library.search.count_n', n=treffer_n) }}{% endif %}
+</p>
+{% endif %}
 {% if docs %}
 {# Clicking a card forwards the current slice to the detail page, which
    reads it back for the prev/next arrow keys AND for every way out again
@@ -25,6 +32,22 @@
     <path d="M21 21l-4.3-4.3"/><circle cx="11" cy="11" r="7"/>
   </svg>
   <p class="mt-3">{{ t('library.none_found') }}</p>
+  {% if such_woerter or filter_loesen %}
+  <div class="mt-4 flex flex-wrap items-center justify-center gap-2" data-leer-vorschlaege>
+    {% if such_woerter %}
+      <span class="w-full text-sm text-ink-300">{{ t('library.search.try_word') }}</span>
+      {% for v in such_woerter %}
+        <a href="/library{{ v.qs }}" class="btn-secondary tap min-h-[44px] max-w-full break-words">„{{ v.wort }}“</a>
+      {% endfor %}
+    {% endif %}
+    {% if filter_loesen %}
+      <span class="w-full text-sm text-ink-300">{{ t('library.search.drop_filter') }}</span>
+      {% for f in filter_loesen %}
+        <a href="/library{{ f.qs }}" class="btn-secondary tap min-h-[44px] max-w-full break-words">✕ {{ f.wert }}</a>
+      {% endfor %}
+    {% endif %}
+  </div>
+  {% endif %}
   {% if not gefiltert %}
   <a href="/upload" class="btn-primary mt-4">{{ t('library.start_upload') }}</a>
   {% endif %}
