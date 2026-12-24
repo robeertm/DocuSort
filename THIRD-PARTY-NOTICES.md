@@ -47,7 +47,7 @@ from the project pages and from PyPI.
 - `pycparser` 3.12 - BSD-3-Clause - <https://github.com/eliben/pycparser>
 - `pydantic` 2.14.4 - MIT - <https://github.com/pydantic/pydantic>
 - `pydantic-core` 2.50.5 - MIT - <https://github.com/pydantic/pydantic>
-- `pypdf` 6.21.4 - BSD-3-Clause - <https://github.com/py-pdf/pypdf>
+- `pypdf` 7.2.0 - BSD-3-Clause - <https://github.com/py-pdf/pypdf>
 - `pytesseract` 0.3.13 - Apache-2.0 - <https://github.com/madmaze/pytesseract>
 - `python-dotenv` 1.2.4 - BSD-3-Clause - <https://github.com/theskumar/python-dotenv>
 - `python-multipart` 0.0.34 - Apache-2.0 - <https://github.com/Kludex/python-multipart>
@@ -3515,7 +3515,7 @@ SOFTWARE.
 
 ---
 
-Used by: pypdf 6.21.4
+Used by: pypdf 7.2.0
 
 ```text
 Copyright (c) 2006-2008, Mathieu Fenniak
