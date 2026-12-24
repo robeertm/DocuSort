@@ -7,6 +7,12 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [Unreleased]
+
+### Fixed
+
+* Library: from 2000 px the cards sit in four fixed columns and the last card of a row is no longer stretched over the whole width; the free space stays an empty column.
+
 ## [1.9.23] - 2026-12-23
 
 ### Fixed
