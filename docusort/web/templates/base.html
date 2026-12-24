@@ -66,6 +66,12 @@
     .fill-grid > :last-child:nth-child(3n+1) { grid-column: 1 / -1; }
     .fill-grid > :last-child:nth-child(3n+2) { grid-column: span 2; }
   }
+  /* From 2000 px on the cards keep their column width: four equal columns, the last row may end
+     with empty columns on the right, but no card is stretched over them. */
+  @media (min-width: 2000px) {
+    .fill-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .fill-grid > :last-child:nth-child(n) { grid-column: auto; }
+  }
   /* "More" sheet: the language buttons share one row at equal width (>= 44 px tall). */
   .lang-row { display: flex; gap: 0.5rem; }
   .lang-row > button { flex: 1 1 0; min-width: 0; min-height: 44px; padding-inline: 0; justify-content: center; }
