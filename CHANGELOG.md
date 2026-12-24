@@ -9,6 +9,12 @@ along the way rather than every single step.
 
 ## [Unreleased]
 
+## [1.9.25] - 2026-12-24
+
+### Added
+
+* Library search: the hit count is shown above the list ("more than N" when it spans several pages), and an empty search offers ways out: single words of the query and one link per active filter that drops just that filter. All five languages.
+
 ## [1.9.24] - 2026-12-24
 
 ### Fixed

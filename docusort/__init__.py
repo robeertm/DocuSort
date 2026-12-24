@@ -1,5 +1,5 @@
 """DocuSort – AI-powered document organizer for Synology and beyond."""
 
-__version__ = "1.9.24"
+__version__ = "1.9.25"
 __author__ = "robeertm"
 __license__ = "Source-Available"

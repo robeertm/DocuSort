@@ -1416,9 +1416,33 @@ def create_app(
         # list the arrow keys walk and the place the back link returns to
         # are one and the same thing.
         kopf = {"HX-Push-Url": f"/library{qs}"} if partial and not more else None
+        # Hit count above the list: exact while everything fits on one page,
+        # "more than N" otherwise (no COUNT over the whole stock).
+        treffer_n = len(docs) if offset == 0 else None
+        treffer_mehr = mehr_ab is not None
+        # Empty answer: ways out. Single words of a multi-word query, and one
+        # link per active filter that drops just that filter.
+        such_woerter: list[dict] = []
+        filter_loesen: list[dict] = []
+        if not docs:
+            roh_q = (q or "").strip()
+            woerter = []
+            for w in roh_q.split():
+                if len(w) >= 3 and w.casefold() not in [x.casefold() for x in woerter]:
+                    woerter.append(w)
+            if len(woerter) >= 2:
+                such_woerter = [
+                    {"wort": w, "qs": _slice_qs({**filter_ctx, "trash": trash, "q": w})}
+                    for w in woerter[:3]]
+            filter_loesen = [
+                {"key": k, "wert": filter_ctx[k], "qs": _slice_qs(
+                    {**filter_ctx, "trash": trash, k: None})}
+                for k in _SLICE_FILTERS if k != "q" and filter_ctx.get(k)]
         return templates.TemplateResponse(
             request, tpl,
             {**base_ctx(request), "docs": docs, "years": years, "tree": tree,
+             "treffer_n": treffer_n, "treffer_mehr": treffer_mehr,
+             "such_woerter": such_woerter, "filter_loesen": filter_loesen,
              "tags": tags, "trash": trash,
              "filter": filter_ctx,
              # An empty answer to a filter is not an empty library: no upload button.

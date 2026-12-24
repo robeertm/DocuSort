@@ -96,3 +96,16 @@ def test_next_page_is_prefetched_and_search_debounce_is_short(env):
     voll = c.get("/library").text
     assert "keyup delay:200ms" in voll
     assert "data-mehr" in voll and "vorladen once" in voll
+
+
+def test_search_shows_hit_count_and_empty_state_offers_ways_out(env):
+    c, _ = env
+    voll = c.get("/library?partial=1&q=Rechnung").text
+    assert "data-treffer-zahl" in voll and "60" in voll      # more than one page
+    assert "data-treffer-zahl" not in c.get("/library?partial=1").text   # no query, no count
+    eins = c.get("/library?partial=1&q=%22Nummer+17%22").text
+    assert "data-treffer-zahl" in eins
+    leer = c.get("/library?partial=1&q=Rechnung+Zzzqqxx&year=1999").text
+    assert "data-leer-hinweis" in leer and "data-leer-vorschlaege" in leer
+    assert "q=Rechnung" in leer and "/library" in leer       # single word + drop-year link
+    assert "year=1999" in leer                               # the link that keeps the year (drop q-word)
