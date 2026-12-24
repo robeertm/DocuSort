@@ -9,6 +9,8 @@ along the way rather than every single step.
 
 ## [Unreleased]
 
+## [1.9.24] - 2026-12-24
+
 ### Fixed
 
 * Library: from 2000 px the cards sit in four fixed columns and the last card of a row is no longer stretched over the whole width; the free space stays an empty column.
