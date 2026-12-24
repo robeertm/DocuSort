@@ -100,10 +100,18 @@
     button.text-xs, button.text-\[11px\] { min-height: 44px; min-width: 44px; }
   }
 
+  /* Document footer: the file name gets its own row on the phone instead of a 70 px sliver. */
+  .doc-foot { flex-wrap: wrap; }
+  .doc-foot > .doc-name { flex: 1 1 100%; }
+  @media (min-width: 640px) { .doc-foot > .doc-name { flex: 1 1 0; } }
+
+  /* No one-word last lines in small running text. */
+  main p, main :is(div, span, dd):is(.text-xs, .text-sm, [class*="text-\[1"]):not(:has(*)) { text-wrap: pretty; }
+
   /* Wide screens (2000/2560 px): running text keeps a readable measure instead of
      stretching across the whole card (about 90 characters per line). */
   @media (min-width: 1024px) {
-    main :is(p, div):is(.text-xs, .text-sm, [class*="text-\[1"]):not(:has(*)):not(.tabular-nums), main p:is(.text-xs, .text-sm, [class*="text-\[1"]) { max-width: 80ch; }
+    main :is(p, div):is(.text-xs, .text-sm, [class*="text-\[1"]):not(:has(*)):not(.tabular-nums), main p:is(.text-xs, .text-sm, [class*="text-\[1"]) { max-width: 68ch; }
   }
 
   /* Light/dark palette lives in tailwind.css (CSS variables, see scripts/build/input.css). */

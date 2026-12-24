@@ -7,6 +7,14 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [1.9.26] - 2026-12-24
+
+### Fixed
+
+- Document page on phones: the file name in the footer got its own row instead of a 70 px sliver.
+- Invoices: the four quick-range buttons form a 2 × 2 block on phones instead of 3 + 1.
+- Small running text no longer ends on a one-word last line, and the wide-screen measure is 68ch (lines of up to 90 characters).
+
 ## [1.9.25] - 2026-12-24
 
 ### Added

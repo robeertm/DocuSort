@@ -39,7 +39,7 @@
         <input type="date" x-model="f.bis" @change="holen()"
                class="rounded-lg bg-ink-900/60 border border-ink-700 px-2.5 py-1.5 text-sm">
       </div>
-      <div class="flex flex-wrap gap-1.5">
+      <div class="grid grid-cols-2 gap-1.5 sm:flex flex-wrap">
         <template x-for="s in schnell" :key="s.k">
           <button type="button" @click="spanne(s.k)"
                   class="rounded-full px-3 py-1.5 text-xs border"

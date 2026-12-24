@@ -6,7 +6,7 @@ WEB = Path(__file__).resolve().parent.parent / "docusort" / "web" / "templates"
 
 def test_running_text_has_a_measure_on_wide_screens():
     src = (WEB / "base.html").read_text(encoding="utf-8")
-    assert "min-width: 1024px" in src and "max-width: 80ch" in src
+    assert "min-width: 1024px" in src and "max-width: 68ch" in src
 
 
 def test_fixed_costs_tile_wraps_after_slash():
