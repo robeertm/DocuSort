@@ -1741,5 +1741,22 @@
   "learn.rule_disable": "Switch off",
   "learn.rule_enable": "Switch on",
   "learn.rule_off": "This learned rule is switched off: it no longer decides anything.",
-  "library.load_more": "Show more"
+  "library.load_more": "Show more",
+  "nav.taxyear": "Tax year",
+  "tax.title": "Tax year",
+  "tax.year": "Year",
+  "tax.export_csv": "CSV overview",
+  "tax.export_zip": "ZIP with receipts",
+  "tax.disclaimer": "Not tax advice: the list only shows what DocuSort already knows. Whether a receipt counts for tax is up to you or your tax adviser.",
+  "tax.documents": "Documents",
+  "tax.checked": "Checked",
+  "tax.total": "Sum of amounts read",
+  "tax.no_amount": "Without an amount read",
+  "tax.no_amount_short": "without amount",
+  "tax.categories": "Which categories count",
+  "tax.categories_hint": "Pick the categories that matter for your tax return. The choice applies to all years.",
+  "tax.empty": "There are no documents in the chosen categories for this year.",
+  "tax.files_missing": "{n} document(s) have no file on disk – they are missing from the ZIP.",
+  "tax.check_all": "Check all",
+  "tax.checked_aria": "Mark as checked"
 }

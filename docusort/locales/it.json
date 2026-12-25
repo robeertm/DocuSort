@@ -1741,5 +1741,22 @@
   "learn.rule_disable": "Disattiva",
   "learn.rule_enable": "Attiva",
   "learn.rule_off": "Questa regola appresa è disattivata: non decide più nulla.",
-  "library.load_more": "Mostra altri"
+  "library.load_more": "Mostra altri",
+  "nav.taxyear": "Anno fiscale",
+  "tax.title": "Anno fiscale",
+  "tax.year": "Anno",
+  "tax.export_csv": "Riepilogo CSV",
+  "tax.export_zip": "ZIP con i documenti",
+  "tax.disclaimer": "Non è consulenza fiscale: l'elenco mostra solo ciò che DocuSort già conosce. Se un documento conta ai fini fiscali lo decidi tu o il tuo consulente.",
+  "tax.documents": "Documenti",
+  "tax.checked": "Verificati",
+  "tax.total": "Somma degli importi letti",
+  "tax.no_amount": "Senza importo letto",
+  "tax.no_amount_short": "senza importo",
+  "tax.categories": "Categorie considerate",
+  "tax.categories_hint": "Scegli le categorie rilevanti per la dichiarazione. La scelta vale per tutti gli anni.",
+  "tax.empty": "Nessun documento nelle categorie scelte per quest'anno.",
+  "tax.files_missing": "{n} documento/i senza file sul disco: mancano nello ZIP.",
+  "tax.check_all": "Spunta tutto",
+  "tax.checked_aria": "Segna come verificato"
 }

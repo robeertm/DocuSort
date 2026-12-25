@@ -1741,5 +1741,22 @@
   "learn.rule_disable": "Desactivar",
   "learn.rule_enable": "Activar",
   "learn.rule_off": "Esta regla aprendida está desactivada: ya no decide nada.",
-  "library.load_more": "Mostrar más"
+  "library.load_more": "Mostrar más",
+  "nav.taxyear": "Año fiscal",
+  "tax.title": "Año fiscal",
+  "tax.year": "Año",
+  "tax.export_csv": "Resumen CSV",
+  "tax.export_zip": "ZIP con justificantes",
+  "tax.disclaimer": "Sin asesoramiento fiscal: la lista solo muestra lo que DocuSort ya conoce. Si un justificante cuenta para los impuestos lo decides tú o tu asesor.",
+  "tax.documents": "Documentos",
+  "tax.checked": "Revisados",
+  "tax.total": "Suma de los importes leídos",
+  "tax.no_amount": "Sin importe leído",
+  "tax.no_amount_short": "sin importe",
+  "tax.categories": "Categorías que cuentan",
+  "tax.categories_hint": "Elige las categorías relevantes para la declaración. La elección vale para todos los años.",
+  "tax.empty": "No hay documentos en las categorías elegidas para este año.",
+  "tax.files_missing": "{n} documento(s) sin archivo en el disco: faltan en el ZIP.",
+  "tax.check_all": "Marcar todo",
+  "tax.checked_aria": "Marcar como revisado"
 }

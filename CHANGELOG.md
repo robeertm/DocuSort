@@ -9,6 +9,10 @@ along the way rather than every single step.
 
 ## [Unreleased]
 
+### Added
+
+- Tax year view (`/steuerjahr`): pick a year and see the documents of the tax-relevant categories as a checklist with a "checked" mark, sums per category (documents without a read amount are counted, never summed as zero), a CSV overview and a ZIP with the originals sorted by category. Which categories count is a setting (conservative default by category name). Built only from data already in DocuSort; not tax advice. All five languages.
+
 ### Fixed
 
 - Library on very wide windows (2000 px and up): the card grid really uses four columns now (the rule lost against the three-column utility class), and the last card keeps its column width.

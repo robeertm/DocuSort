@@ -1741,5 +1741,22 @@
   "learn.rule_disable": "Abschalten",
   "learn.rule_enable": "Einschalten",
   "learn.rule_off": "Diese gelernte Zuordnung ist abgeschaltet: sie entscheidet nichts mehr.",
-  "library.load_more": "Mehr anzeigen"
+  "library.load_more": "Mehr anzeigen",
+  "nav.taxyear": "Steuerjahr",
+  "tax.title": "Steuerjahr",
+  "tax.year": "Jahr",
+  "tax.export_csv": "CSV-Übersicht",
+  "tax.export_zip": "ZIP mit Belegen",
+  "tax.disclaimer": "Keine Steuerberatung: Die Liste zeigt nur, was DocuSort bereits kennt. Ob ein Beleg steuerlich zählt, entscheidest du oder deine Steuerberatung.",
+  "tax.documents": "Dokumente",
+  "tax.checked": "Geprüft",
+  "tax.total": "Summe der gelesenen Beträge",
+  "tax.no_amount": "Ohne gelesenen Betrag",
+  "tax.no_amount_short": "ohne Betrag",
+  "tax.categories": "Welche Kategorien zählen",
+  "tax.categories_hint": "Wähle die Kategorien, die für die Steuererklärung relevant sind. Die Auswahl gilt für alle Jahre.",
+  "tax.empty": "Für dieses Jahr gibt es in den gewählten Kategorien keine Dokumente.",
+  "tax.files_missing": "{n} Dokument(e) ohne Datei auf der Platte – sie fehlen im ZIP.",
+  "tax.check_all": "Alle abhaken",
+  "tax.checked_aria": "Als geprüft markieren"
 }

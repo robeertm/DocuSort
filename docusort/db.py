@@ -543,6 +543,13 @@ class Database:
         self._conn.execute("CREATE INDEX IF NOT EXISTS idx_documents_deleted ON documents(deleted_at)")
         self._conn.execute("CREATE INDEX IF NOT EXISTS idx_documents_subcat  ON documents(subcategory)")
         self._conn.execute("CREATE INDEX IF NOT EXISTS idx_documents_due     ON documents(due_date)")
+        # DJ31: "checked" marks of the tax-year view (one row per document).
+        self._conn.execute(
+            """CREATE TABLE IF NOT EXISTS steuer_geprueft (
+                   doc_id     INTEGER PRIMARY KEY,
+                   geprueft_at TEXT NOT NULL
+               )"""
+        )
 
         # statements: opt-in column to mark a row as "no transactions
         # ever, stop nagging about it". Used by the diag banner so the
@@ -992,6 +999,24 @@ class Database:
                 "SELECT value FROM meta WHERE key = ?", (key,)
             ).fetchone()
         return row["value"] if row else None
+
+    def steuer_geprueft_setzen(self, doc_ids: list[int], an: bool) -> int:
+        """Set or clear the tax-year "checked" mark; returns rows touched."""
+        from datetime import datetime as _dt
+        jetzt = _dt.now().isoformat(timespec="seconds")
+        n = 0
+        with self._lock:
+            for i in doc_ids:
+                if an:
+                    c = self._conn.execute(
+                        "INSERT OR REPLACE INTO steuer_geprueft (doc_id, geprueft_at) "
+                        "SELECT id, ? FROM documents WHERE id = ?", (jetzt, int(i)))
+                else:
+                    c = self._conn.execute(
+                        "DELETE FROM steuer_geprueft WHERE doc_id = ?", (int(i),))
+                n += c.rowcount
+            self._conn.commit()
+        return n
 
     def meta_set(self, key: str, value: str) -> None:
         with self._lock:

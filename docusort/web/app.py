@@ -4049,6 +4049,78 @@ def create_app(
             ids=ids, stufe=stufe, nur_bibliothek=nur_bibliothek,
         )
 
+    # ── Steuerjahr: die Belege eines Jahres als geprueft abhakbare Liste ───
+    # Nur vorhandene Daten, keine Steuerberatung. Welche Kategorien zaehlen,
+    # ist einstellbar (meta `steuer_kategorien`); Export nur fuer Verwalter.
+    from .. import steuerjahr as _steuer
+
+    def _steuer_jahr(jahr: str) -> str:
+        import re as _re
+        j = (jahr or "").strip()
+        if not j:
+            from datetime import date as _d
+            ys = _steuer.jahre(db)
+            return ys[0] if ys else str(_d.today().year)
+        if not _re.fullmatch(r"\d{4}", j):
+            raise _http_fehler(400, "err.ids_invalid")
+        return j
+
+    @app.get("/steuerjahr", response_class=HTMLResponse)
+    def steuerjahr_page(request: Request):
+        return templates.TemplateResponse(
+            request, "steuerjahr.html", {**base_ctx(request)},
+        )
+
+    @app.get("/api/steuerjahr")
+    def api_steuerjahr(jahr: str = Query("")):
+        j = _steuer_jahr(jahr)
+        alle = [c["name"] for c in _kategorien()]
+        gew = _steuer.gewaehlte_kategorien(db, alle)
+        zeilen = _steuer.dokumente(db, j, gew)
+        res = _steuer.auswerten(zeilen)
+        res.update({
+            "jahr": j, "jahre": _steuer.jahre(db), "alle_kategorien": alle,
+            "gewaehlt": gew, "dateien": _steuer.vorhanden(zeilen),
+            "zeilen": [{k: z[k] for k in (
+                "id", "datum", "category", "subcategory", "sender", "subject",
+                "due_amount", "geprueft")} for z in zeilen],
+        })
+        return res
+
+    @app.post("/api/steuerjahr/geprueft")
+    def api_steuerjahr_geprueft(payload: dict = Body(...)):
+        ids = payload.get("ids")
+        if not isinstance(ids, list) or not all(isinstance(i, int) for i in ids):
+            raise _http_fehler(400, "err.ids_invalid")
+        return {"ok": True, "geaendert": db.steuer_geprueft_setzen(ids[:5000], bool(payload.get("an")))}
+
+    @app.post("/api/steuerjahr/kategorien")
+    def api_steuerjahr_kategorien(payload: dict = Body(...)):
+        namen = payload.get("kategorien")
+        if not isinstance(namen, list):
+            raise _http_fehler(400, "err.ids_invalid")
+        alle = [c["name"] for c in _kategorien()]
+        return {"ok": True, "gewaehlt": _steuer.setze_kategorien(db, namen, alle)}
+
+    def _steuer_zeilen(jahr: str):
+        j = _steuer_jahr(jahr)
+        alle = [c["name"] for c in _kategorien()]
+        return j, _steuer.dokumente(db, j, _steuer.gewaehlte_kategorien(db, alle))
+
+    @app.get("/api/steuerjahr/export.csv")
+    def api_steuerjahr_csv(jahr: str = Query("")):
+        j, zeilen = _steuer_zeilen(jahr)
+        return Response(
+            _steuer.csv_text(zeilen), media_type="text/csv; charset=utf-8",
+            headers={"Content-Disposition": f'attachment; filename="steuerjahr-{j}.csv"'})
+
+    @app.get("/api/steuerjahr/export.zip")
+    def api_steuerjahr_zip(jahr: str = Query("")):
+        j, zeilen = _steuer_zeilen(jahr)
+        return StreamingResponse(
+            _steuer.zip_stream(zeilen, j), media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="steuerjahr-{j}.zip"'})
+
     @app.get("/transactions", response_class=HTMLResponse)
     def transactions_page(request: Request):
         from ..finance.categories import TX_CATEGORIES

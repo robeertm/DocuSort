@@ -1741,5 +1741,22 @@
   "learn.rule_disable": "Désactiver",
   "learn.rule_enable": "Activer",
   "learn.rule_off": "Cette règle apprise est désactivée : elle ne décide plus rien.",
-  "library.load_more": "Afficher plus"
+  "library.load_more": "Afficher plus",
+  "nav.taxyear": "Année fiscale",
+  "tax.title": "Année fiscale",
+  "tax.year": "Année",
+  "tax.export_csv": "Aperçu CSV",
+  "tax.export_zip": "ZIP avec justificatifs",
+  "tax.disclaimer": "Pas de conseil fiscal : la liste montre seulement ce que DocuSort connaît déjà. C'est à vous ou à votre conseiller de décider si un justificatif compte.",
+  "tax.documents": "Documents",
+  "tax.checked": "Vérifiés",
+  "tax.total": "Somme des montants lus",
+  "tax.no_amount": "Sans montant lu",
+  "tax.no_amount_short": "sans montant",
+  "tax.categories": "Catégories retenues",
+  "tax.categories_hint": "Choisissez les catégories utiles pour la déclaration. Le choix vaut pour toutes les années.",
+  "tax.empty": "Aucun document dans les catégories choisies pour cette année.",
+  "tax.files_missing": "{n} document(s) sans fichier sur le disque – absents du ZIP.",
+  "tax.check_all": "Tout cocher",
+  "tax.checked_aria": "Marquer comme vérifié"
 }
