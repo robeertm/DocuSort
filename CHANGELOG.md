@@ -7,6 +7,12 @@ This file starts with the first public release. The project was developed
 privately before that; the summary under *0.1.0 – 0.55.0* lists what arrived
 along the way rather than every single step.
 
+## [Unreleased]
+
+### Fixed
+
+- Library on very wide windows (2000 px and up): the card grid really uses four columns now (the rule lost against the three-column utility class), and the last card keeps its column width.
+
 ## [1.9.26] - 2026-12-24
 
 ### Fixed
