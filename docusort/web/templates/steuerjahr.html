@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{# ===========================================================================
+   Steuerjahr — die Belege eines Jahres als Liste zum Abhaken, mit Export.
+
+   🔑 Nur vorhandene Daten (Kategorie, Datum, gelesener Betrag). Keine neue
+   Abfrage, keine Steuerberatung — der Hinweis steht sichtbar auf der Seite.
+   🔴 Ein Dokument ohne gelesenen Betrag wird GEZÄHLT, nie als 0 summiert.
+   =========================================================================== #}
+{% set admin = (not me) or me.is_admin %}
+{% block content %}
+<style>
+  .tax-head { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: flex-end; }
+  .tax-head select { flex: 1 0 100%; }
+  .tax-head a { flex: 1 1 8rem; min-width: 0; text-align: center; justify-content: center; }
+  .tax-sum-n { font-size: 1.5rem; line-height: 2rem; white-space: nowrap; }
+  .tax-sum-lang { font-size: 1.2rem; }
+  .tax-gh { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; align-items: center; }
+  .tax-gs { grid-column: 1 / -1; }
+  .tax-amt { display: flex; flex-direction: column; align-items: flex-end; }
+  .tax-amt-note { color: #9ca3af; white-space: nowrap; }
+  .tax-dim { opacity: .65; }
+  @media (max-width: 1023px) { .tax-sum { grid-column: span 2; } }
+  @media (max-width: 479px) { .tax-amt { align-items: flex-start; } }
+  .tax-cb { display: flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; cursor: pointer; }
+  .tax-body { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+  .tax-text { flex: 1 1 0; min-width: 0; display: block; }
+  .tax-subj, .tax-meta { display: block; overflow-wrap: break-word; text-wrap: pretty; }
+  .tax-amt { flex: 0 0 auto; white-space: nowrap; }
+  @media (max-width: 479px) { .tax-body { flex-direction: column; align-items: flex-start; gap: .125rem; } .tax-text { flex: 0 0 auto; width: 100%; } }
+  @media (min-width: 640px) { .tax-head { flex-wrap: nowrap; } .tax-head select { flex: 0 0 auto; } .tax-head a { flex: 0 0 auto; } }
+</style>
+<div class="mx-auto max-w-screen-2xl px-3 sm:px-4 py-4 sm:py-6 space-y-4"
+     x-data="steuerjahr()" x-init="init()">
+
+  <div class="flex items-center justify-between gap-3 flex-wrap">
+    <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">{{ t('tax.title') }}</h1>
+    <div class="tax-head text-xs">
+      <label class="sr-only" for="tax-year">{{ t('tax.year') }}</label>
+      <select id="tax-year" x-model="jahr" @change="holen()"
+              class="rounded-lg bg-ink-900/60 border border-ink-700 px-2.5 py-2 text-sm min-h-[44px]">
+        <template x-for="j in jahre" :key="j"><option :value="j" x-text="j"></option></template>
+      </select>
+      {% if admin %}
+      <a :href="'/api/steuerjahr/export.csv?jahr=' + jahr" class="btn-ghost !px-2 sm:!px-3 !py-2 min-h-[44px] inline-flex items-center justify-center text-center">{{ t('tax.export_csv') }}</a>
+      <a :href="'/api/steuerjahr/export.zip?jahr=' + jahr" class="btn-ghost !px-2 sm:!px-3 !py-2 min-h-[44px] inline-flex items-center justify-center text-center">{{ t('tax.export_zip') }}</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <p class="text-xs text-ink-400 max-w-[68ch]">{{ t('tax.disclaimer') }}</p>
+
+  <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" x-show="!laedt">
+    <div class="card p-4"><div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tax.documents') }}</div>
+      <div class="text-2xl font-semibold mt-1" x-text="d.anzahl"></div></div>
+    <div class="card p-4"><div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tax.checked') }}</div>
+      <div class="text-2xl font-semibold mt-1"><span x-text="d.geprueft"></span> / <span x-text="d.anzahl"></span></div></div>
+    <div class="card p-4 tax-sum"><div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tax.total') }}</div>
+      <div class="tax-sum-n font-semibold mt-1" :class="eur(d.summe).length > 12 ? 'tax-sum-lang' : ''" x-text="eur(d.summe)"></div>
+      <div class="text-xs text-ink-400 mt-1" x-show="d.nicht_mitgezaehlt || d.netto" x-cloak>
+        <span x-show="d.nicht_mitgezaehlt"><span x-text="d.nicht_mitgezaehlt"></span> {{ t('tax.not_counted') }}</span>
+        <span x-show="d.nicht_mitgezaehlt && d.netto"> · </span>
+        <span x-show="d.netto"><span x-text="d.netto"></span> {{ t('inv.net') }}</span>
+      </div></div>
+    <div class="card p-4"><div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tax.no_amount') }}</div>
+      <div class="text-2xl font-semibold mt-1" x-text="d.ohne_betrag"></div></div>
+  </section>
+
+  {% if admin %}
+  <section class="card p-4 space-y-3">
+    <button type="button" @click="einst = !einst" class="text-sm font-medium min-h-[44px] text-left w-full flex items-center justify-between gap-2">
+      <span>{{ t('tax.categories') }}</span><span x-text="einst ? '–' : '+'"></span>
+    </button>
+    <div x-show="einst" x-cloak class="space-y-3">
+      <p class="text-xs text-ink-400 max-w-[68ch]">{{ t('tax.categories_hint') }}</p>
+      <div class="flex flex-wrap gap-1.5">
+        <template x-for="k in (d.alle_kategorien || [])" :key="k">
+          <button type="button" @click="kat(k)" class="rounded-full px-3 py-2 text-xs border min-h-[44px]"
+                  :class="gew.includes(k) ? 'border-emerald-600 bg-emerald-500/15 text-emerald-300' : 'border-ink-700 text-ink-400 hover:bg-ink-800'"
+                  x-text="catLabel(k)"></button>
+        </template>
+      </div>
+    </div>
+  </section>
+  {% endif %}
+
+  <div class="card p-6 text-sm text-ink-400" x-show="!laedt && !d.anzahl" x-cloak>{{ t('tax.empty') }}</div>
+  <p class="text-xs text-amber-300" x-show="d.anzahl && d.dateien < d.anzahl" x-cloak
+     x-text="`{{ t('tax.files_missing') }}`.replace('{n}', d.anzahl - d.dateien)"></p>
+
+  <template x-for="g in d.gruppen || []" :key="g.kategorie">
+    <section class="card p-4 space-y-2">
+      <div class="tax-gh">
+        <h2 class="text-base font-semibold" x-text="catLabel(g.kategorie)"></h2>
+        <button type="button" class="btn-ghost !px-3 !py-2 text-xs min-h-[44px]" @click="alle(g.kategorie)">{{ t('tax.check_all') }}</button>
+        <div class="tax-gs text-xs text-ink-400">
+          <span x-text="g.geprueft + ' / ' + g.anzahl"></span> ·
+          <span class="font-medium text-ink-200" x-text="eur(g.summe)"></span>
+          <span x-show="g.ohne_betrag"> · <span x-text="g.ohne_betrag"></span> {{ t('tax.no_amount_short') }}</span>
+          <span x-show="g.nicht_mitgezaehlt"> · <span x-text="g.nicht_mitgezaehlt"></span> {{ t('tax.not_counted') }}</span>
+          <span x-show="g.netto"> · <span x-text="g.netto"></span> {{ t('inv.net') }}</span>
+        </div>
+      </div>
+      <ul class="divide-y divide-ink-800/60">
+        <template x-for="z in d.zeilen.filter(x => x.category === g.kategorie)" :key="z.id">
+          <li class="flex items-center gap-3 py-1">
+            <label class="tax-cb">
+              <input type="checkbox" :checked="z.geprueft" @change="setze([z.id], $event.target.checked)"
+                     class="h-5 w-5 accent-emerald-500" :aria-label="'{{ t('tax.checked_aria') }}'">
+            </label>
+            <a :href="'/document/' + z.id" class="tax-body py-1">
+              <span class="tax-text">
+                <span class="tax-subj text-sm" x-text="z.subject || z.sender || '—'"></span>
+                <span class="tax-meta text-xs text-ink-500"><span x-text="z.datum"></span> · <span x-text="z.sender"></span></span>
+              </span>
+              <span class="tax-amt text-sm tabular-nums" :class="z.due_amount !== null && !z.mitgezaehlt ? 'tax-dim' : ''">
+                <span x-text="z.due_amount === null ? '—' : eur(z.due_amount)"></span>
+                <span class="tax-amt-note text-xs" x-show="z.due_amount !== null && !z.mitgezaehlt" x-cloak>{{ t('tax.not_in_sum') }}</span>
+                <span class="tax-amt-note text-xs" x-show="z.vorbehalt === 'netto'" x-cloak>{{ t('inv.net') }}</span>
+              </span>
+            </a>
+          </li>
+        </template>
+      </ul>
+    </section>
+  </template>
+</div>
+
+<script>
+function steuerjahr() {
+  const L = {{ lang | tojson }};
+  const CL = {{ category_labels | tojson }};
+  return {
+    jahr: '', jahre: [], d: {gruppen: [], zeilen: [], anzahl: 0, geprueft: 0, summe: 0, ohne_betrag: 0, dateien: 0, alle_kategorien: []},
+    gew: [], laedt: true, einst: false,
+    catLabel(k) { return CL[k] || k; },
+    eur(v) { return new Intl.NumberFormat(L, {style: 'currency', currency: 'EUR'}).format(v || 0); },
+    async init() { await this.holen(); },
+    async holen() {
+      const r = await fetch('/api/steuerjahr' + (this.jahr ? '?jahr=' + this.jahr : ''));
+      if (!r.ok) { this.laedt = false; return; }
+      this.d = await r.json();
+      this.jahr = this.d.jahr; this.jahre = this.d.jahre.length ? this.d.jahre : [this.d.jahr];
+      this.gew = this.d.gewaehlt; this.laedt = false;
+    },
+    async setze(ids, an) {
+      await fetch('/api/steuerjahr/geprueft', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                  body: JSON.stringify({ids, an})});
+      await this.holen();
+    },
+    alle(k) {
+      const z = this.d.zeilen.filter(x => x.category === k);
+      this.setze(z.map(x => x.id), z.some(x => !x.geprueft));
+    },
+    async kat(k) {
+      const n = this.gew.includes(k) ? this.gew.filter(x => x !== k) : [...this.gew, k];
+      await fetch('/api/steuerjahr/kategorien', {method: 'POST', headers: {'Content-Type': 'application/json'},
+                  body: JSON.stringify({kategorien: n})});
+      await this.holen();
+    },
+  };
+}
+</script>
+{% endblock %}

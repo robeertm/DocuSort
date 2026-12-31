@@ -266,6 +266,11 @@ USER_ALLOW: tuple[tuple[str, str], ...] = (
     #    wegzunehmen ist, wie eine Kategorie zu entfernen, Sache des
     #    Verwalters.
     ("GET", r"^/api/document/[^/]+/merkmal$"),
+    # --- Steuerjahr: ansehen und abhaken; Export und Kategorienwahl
+    #     (Originale, Einstellung) bleiben beim Verwalter.
+    ("GET", r"^/steuerjahr$"),
+    ("GET", r"^/api/steuerjahr$"),
+    ("POST", r"^/api/steuerjahr/geprueft$"),
 )
 
 _USER_ALLOW_COMPILED = tuple((m, re.compile(p)) for m, p in USER_ALLOW)
