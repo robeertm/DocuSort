@@ -17,9 +17,9 @@
   .tax-gh { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .25rem .5rem; align-items: center; }
   .tax-gs { grid-column: 1 / -1; }
   .tax-amt { display: flex; flex-direction: column; align-items: flex-end; }
-  .tax-amt-note { color: #9ca3af; white-space: nowrap; }
-  .tax-dim { opacity: .65; }
-  @media (max-width: 1023px) { .tax-sum { grid-column: span 2; } }
+  .tax-amt-note { white-space: nowrap; }
+  /* two columns on small screens: the sum and the tile after it each take a full row, no half row stays empty */
+  @media (max-width: 1023px) { .tax-sum, .tax-breit { grid-column: span 2; } }
   @media (max-width: 479px) { .tax-amt { align-items: flex-start; } }
   .tax-cb { display: flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; cursor: pointer; }
   .tax-body { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
@@ -61,7 +61,7 @@
         <span x-show="d.nicht_mitgezaehlt && d.netto"> · </span>
         <span x-show="d.netto"><span x-text="d.netto"></span> {{ t('inv.net') }}</span>
       </div></div>
-    <div class="card p-4"><div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tax.no_amount') }}</div>
+    <div class="card p-4 tax-breit"><div class="text-[11px] uppercase tracking-wider text-ink-500">{{ t('tax.no_amount') }}</div>
       <div class="text-2xl font-semibold mt-1" x-text="d.ohne_betrag"></div></div>
   </section>
 
@@ -112,10 +112,10 @@
                 <span class="tax-subj text-sm" x-text="z.subject || z.sender || '—'"></span>
                 <span class="tax-meta text-xs text-ink-500"><span x-text="z.datum"></span> · <span x-text="z.sender"></span></span>
               </span>
-              <span class="tax-amt text-sm tabular-nums" :class="z.due_amount !== null && !z.mitgezaehlt ? 'tax-dim' : ''">
+              <span class="tax-amt text-sm tabular-nums" :class="z.due_amount !== null && !z.mitgezaehlt ? 'text-ink-400' : ''">
                 <span x-text="z.due_amount === null ? '—' : eur(z.due_amount)"></span>
-                <span class="tax-amt-note text-xs" x-show="z.due_amount !== null && !z.mitgezaehlt" x-cloak>{{ t('tax.not_in_sum') }}</span>
-                <span class="tax-amt-note text-xs" x-show="z.vorbehalt === 'netto'" x-cloak>{{ t('inv.net') }}</span>
+                <span class="tax-amt-note text-xs text-ink-400" x-show="z.due_amount !== null && !z.mitgezaehlt" x-cloak>{{ t('tax.not_in_sum') }}</span>
+                <span class="tax-amt-note text-xs text-ink-400" x-show="z.vorbehalt === 'netto'" x-cloak>{{ t('inv.net') }}</span>
               </span>
             </a>
           </li>
