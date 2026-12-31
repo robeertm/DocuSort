@@ -206,6 +206,20 @@ months so you can see which one actually went best.
 
 ![Leaderboard of all months](docs/screenshots/17-leaderboard.png)
 
+### The tax year
+One page per calendar year with the documents from the tax-relevant
+categories, as a checklist: tick each one off, see how many are still open,
+and hand the lot over as a CSV overview or as a ZIP with the originals sorted
+by category. Which categories count is yours to choose.
+
+The sums count claims and credit notes only, read the same way as on the
+invoices page. Contract balances, salary and refunds are listed but marked
+"not in the sum", net amounts are marked "net", and a document without a read
+amount is counted as such rather than added as zero. It is built from what
+DocuSort already knows and it is not tax advice.
+
+![Tax year](docs/screenshots/28-tax-year.png)
+
 ### On a phone
 
 The phone view is built for the phone, not squeezed down from the desktop:
