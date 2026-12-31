@@ -36,7 +36,9 @@
     <h1 class="text-xl sm:text-2xl font-semibold tracking-tight">{{ t('tax.title') }}</h1>
     <div class="tax-head text-xs">
       <label class="sr-only" for="tax-year">{{ t('tax.year') }}</label>
+      {# the options are built in the browser: set the value again once they exist #}
       <select id="tax-year" x-model="jahr" @change="holen()"
+              x-effect="jahre.length && $nextTick(() => { if ($el.value !== jahr) $el.value = jahr })"
               class="rounded-lg bg-ink-900/60 border border-ink-700 px-2.5 py-2 text-sm min-h-[44px]">
         <template x-for="j in jahre" :key="j"><option :value="j" x-text="j"></option></template>
       </select>
@@ -105,7 +107,7 @@
           <li class="flex items-center gap-3 py-1">
             <label class="tax-cb">
               <input type="checkbox" :checked="z.geprueft" @change="setze([z.id], $event.target.checked)"
-                     class="h-5 w-5 accent-emerald-500" :aria-label="'{{ t('tax.checked_aria') }}'">
+                     class="h-5 w-5 accent-emerald-500" aria-label="{{ t('tax.checked_aria') }}">
             </label>
             <a :href="'/document/' + z.id" class="tax-body py-1">
               <span class="tax-text">
