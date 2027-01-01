@@ -13,6 +13,10 @@ along the way rather than every single step.
 
 - Tax year view (`/steuerjahr`): pick a year and see the documents of the tax-relevant categories as a checklist with a "checked" mark, sums per category over claims and credit notes only, using the same amount classification as the invoices page (contract balances, salary and refunds are shown but marked "not in the sum", net amounts are marked "net"; documents without a read amount are counted, never summed as zero), a CSV overview (with a "counted" column that adds up to the same sum) and a ZIP with the originals sorted by category. Which categories count is a setting (conservative default by category name). Built only from data already in DocuSort; not tax advice. All five languages.
 
+### Fixed
+
+- Dashboard: the idle text-recognition row is readable again (only its dot is faded, not the whole row).
+
 ## [1.9.27] - 2026-12-25
 
 ### Fixed
